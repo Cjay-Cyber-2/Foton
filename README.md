@@ -104,7 +104,11 @@ All landing content that looks like data (the cross-examination and the sample r
 
 - 24 automated tests pass, including full pipeline runs with mocked CoinGecko, Solana and Gemini responses (normal run, honest agreement, quota exhaustion, RPC outage).
 - The production build passes, and the UI was checked at phone and desktop widths with a recorded mocked run.
-- Live calls to CoinGecko, Solana RPC and Gemini were **not** exercised from the build environment, which had no access to those hosts. Run one live investigation after deploying.
+- Live end-to-end runs on the deployed app (https://foton-web.vercel.app) on 15 Dec 2026, guest mode, shared free-tier Gemini key, no CoinGecko key (GeckoTerminal public API):
+  - **BONK** (`DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263`): complete report in 19.0s, 25 evidence records, 8 model calls (gemini-3.5-flash-lite, gemini-3.1-flash-lite, gemini-3.8-flash). Probe challenged Lens's liquidity claim and Lens qualified it; the neutral synthesis was written by the model.
+  - **JUP** (`JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN`): findings and cross-examination ran; the report came back partial because the per-run call budget (then 8) ran out before the synthesis. The default budget is now 12.
+  - Also checked live: token search, mint confirmation, evidence drawer with source links, saving and reopening reports, methodology, offline page, settings, the guest run limit message, and phone width.
+- Not tested live: a personal (BYOK) Gemini key, because no test key was available, and PWA install on a phone.
 
 ## License
 
