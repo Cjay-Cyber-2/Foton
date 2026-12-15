@@ -37,13 +37,13 @@ export async function POST(req: NextRequest) {
   if (byok && !BYOK_RE.test(byok)) return json(400, { code: 'invalid_key_format', message: 'That does not look like a Gemini API key.' });
   const keyMode: 'guest' | 'byok' = byok ? 'byok' : 'guest';
   const key = byok || cfg.geminiKey;
-  if (!key) return json(503, { code: 'no_shared_key', message: 'The shared AI key is not configured on this deployment. Add your own Gemini key in Settings to run an investigation.' });
-  if (keyMode === 'guest' && !cfg.guestEnabled) return json(503, { code: 'guest_disabled', message: 'Guest mode is paused. Add your own Gemini key in Settings.' });
+  if (!key) return json(503, { code: 'no_shared_key', message: 'The shared AI key is not configured on this deployment. Add your own key in Settings to run an investigation.' });
+  if (keyMode === 'guest' && !cfg.guestEnabled) return json(503, { code: 'guest_disabled', message: 'Guest mode is paused. Add your own key in Settings.' });
 
   const ipH = hashIp(clientIp(req.headers), cfg.sessionSecret);
   const counter = readCounter(req.cookies.get(COOKIE)?.value, cfg.sessionSecret);
   if (keyMode === 'guest' && counter.n >= cfg.guestRunsPerSession)
-    return json(429, { code: 'guest_session_quota', message: `You've used today's ${cfg.guestRunsPerSession} guest investigations in this browser. Add your own Gemini key in Settings, or open a saved report.` });
+    return json(429, { code: 'guest_session_quota', message: `You've used today's ${cfg.guestRunsPerSession} guest investigations in this browser. Add your own key in Settings, or open a saved report.` });
   if (!ipAllow(ipH, keyMode === 'guest' ? cfg.guestRunsPerIpPerHour : cfg.guestRunsPerIpPerHour * 3))
     return json(429, { code: 'ip_quota', message: 'Too many investigations from this network in the last hour. Please try again later.' });
   if (!acquireSlot()) return json(429, { code: 'busy', message: 'Foton is running several investigations right now. Try again in a moment.' });
