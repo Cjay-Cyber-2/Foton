@@ -104,6 +104,7 @@ All landing content that looks like data (the cross-examination and the sample r
 
 - 24 automated tests pass, including full pipeline runs with mocked CoinGecko, Solana and Gemini responses (normal run, honest agreement, quota exhaustion, RPC outage).
 - The production build passes, and the UI was checked at phone and desktop widths with a recorded mocked run.
+- Dec 15, 21:10 UTC: the finished report was redesigned to lead with one plain verdict, check tiles and three key numbers, with the agents, evidence records and the debate behind "See the full investigation". Checked on the live site at 500px width with a saved real BONK report. A fresh live run after this change was not possible from the test browser because its 3 guest runs for the day were used; the server pipeline itself was not changed apart from error-message wording.
 - Live end-to-end runs on the deployed app (https://foton-web.vercel.app) on 15 Dec 2026, guest mode, shared free-tier Gemini key, no CoinGecko key (GeckoTerminal public API):
   - **BONK** (`DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263`): complete report in 19.0s, 25 evidence records, 8 model calls (gemini-3.5-flash-lite, gemini-3.1-flash-lite, gemini-3.8-flash). Probe challenged Lens's liquidity claim and Lens qualified it; the neutral synthesis was written by the model.
   - **JUP** (`JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN`): findings and cross-examination ran; the report came back partial because the per-run call budget (then 8) ran out before the synthesis. The default budget is now 12.
