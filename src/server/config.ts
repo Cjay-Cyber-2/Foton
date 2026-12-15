@@ -42,7 +42,7 @@ export function getConfig() {
     geminiKey: e.GEMINI_API_KEY || null,
     investigatorModels,
     adjudicatorModels,
-    maxModelCalls: Math.min(int(e.MAX_RUN_MODEL_CALLS, 8), 12),
+    maxModelCalls: Math.min(int(e.MAX_RUN_MODEL_CALLS, 12), 16),
     maxRunMs: Math.min(int(e.MAX_RUN_SECONDS, 55), 280) * 1000,
     coingecko: {
       key: e.COINGECKO_API_KEY || null,
