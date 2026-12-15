@@ -35,7 +35,7 @@ export default function Methodology() {
               <tbody>
                 <tr><td>CoinGecko on-chain API (GeckoTerminal)</td><td>Token price, volume, market cap and FDV where available, pools and their reserves, pool age, daily price history, holder summaries when CoinGecko provides them.</td></tr>
                 <tr><td>Solana JSON-RPC</td><td>Token program, decimals, supply, mint and freeze authority, Token-2022 extensions, largest token accounts and their owners.</td></tr>
-                <tr><td>Google Gemini (free tier)</td><td>Planning which tools to call, writing findings from evidence, the cross-examination and the final summary. Models never fetch data themselves.</td></tr>
+                <tr><td>A connected AI model (free tier)</td><td>Planning which tools to call, writing findings from evidence, the cross-examination and the final summary. Models never fetch data themselves.</td></tr>
               </tbody>
             </table>
             </section>
@@ -93,7 +93,7 @@ export default function Methodology() {
             <section id="privacy" aria-labelledby="privacy-h">
               <p className="doc-n">07</p>
               <h2 id="privacy-h">Your key and your data</h2>
-            <p>By default Foton uses a shared free-tier key with a small per-visitor limit. You can add your own Gemini key in Settings. It stays in this browser tab’s memory, is sent only with your requests, and is never stored, logged or put in a URL. Saved reports live in your browser’s local storage only.</p>
+            <p>Foton is bring-your-own-key: an AI model is already connected on a shared free-tier key with a small per-visitor limit, so you can start right away. You can add your own key in Settings instead. It stays in this browser tab’s memory, is sent only with your requests, and is never stored, logged or put in a URL. Saved reports live in your browser’s local storage only.</p>
             </section>
             <p><Link className="btn btn-primary" href="/investigate">Start an investigation <span className="arr" aria-hidden="true">→</span></Link></p>
           </div>

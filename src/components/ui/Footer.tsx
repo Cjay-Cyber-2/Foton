@@ -21,7 +21,7 @@ export function Footer() {
             <p className="footer-h">Data</p>
             <span>Market and pool data by <a href="https://www.coingecko.com" rel="noopener noreferrer" target="_blank">CoinGecko</a></span>
             <span>On-chain data from Solana JSON-RPC</span>
-            <span>Reasoning by Google Gemini (free tier)</span>
+            <span>Bring your own key, or use the AI model already connected</span>
           </div>
           <div className="footer-col">
             <p className="footer-h">Honest limits</p>
@@ -30,7 +30,7 @@ export function Footer() {
         </div>
         <div className="footer-base">
           <span>Built for the Long Tail hackathon, AI Agents track.</span>
-          <span>Not affiliated with CoinGecko, Solana or Google.</span>
+          <span>Not affiliated with CoinGecko or Solana.</span>
         </div>
       </div>
     </footer>

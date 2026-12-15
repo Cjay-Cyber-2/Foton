@@ -46,7 +46,7 @@ export function Nav(_props: { minimal?: boolean } = {}) {
           {LINKS.map((l) => (
             <Link key={l.href} className="link hide-sm" href={l.href} aria-current={path === l.href ? 'page' : undefined}>{l.label}</Link>
           ))}
-          <button type="button" className="link hide-sm" onClick={openSettings} aria-label={key ? 'Settings: your Gemini key is active' : 'Settings'}>
+          <button type="button" className="link hide-sm" onClick={openSettings} aria-label={key ? 'Settings: your own key is active' : 'Settings'}>
             {key && <span className="key-dot" aria-hidden="true" />}Settings
           </button>
           <Link className="btn btn-primary btn-sm nav-cta" href="/investigate">

@@ -11,32 +11,32 @@ const BAND = ASSESSMENT_COPY['material-risks-observed'];
 type Col = { key: string; title: string; mark: string; items: { text: string; ids: string[] }[] };
 const COLS: Col[] = [
   {
-    key: 'supported', title: 'Supported', mark: '✓',
+    key: 'supported', title: 'Holds up', mark: '✓',
     items: [
-      { text: 'Trading activity is real: volume was recorded across the last 24 hours.', ids: ['E-a3k9m'] },
-      { text: 'Mint authority is revoked. No one can create new supply.', ids: ['E-m4r8c'] },
+      { text: 'People are trading it: volume was recorded over the last day.', ids: ['E-a3k9m'] },
+      { text: 'No new tokens can be made.', ids: ['E-m4r8c'] },
     ],
   },
   {
-    key: 'contested', title: 'Contested', mark: '◐',
+    key: 'contested', title: 'Questioned', mark: '◐',
     items: [
-      { text: 'Activity is broad-based. Probe challenged it; Lens qualified the claim.', ids: ['E-a3k9m', 'E-q7t2w'] },
+      { text: 'Is trading spread out? Probe questioned it; Lens added a caveat.', ids: ['E-a3k9m', 'E-q7t2w'] },
     ],
   },
   {
-    key: 'unknown', title: 'Unknown', mark: '?',
+    key: 'unknown', title: 'Couldn’t see', mark: '?',
     items: [
-      { text: 'Holder count was not reported by the source. Shown as unknown, never zero.', ids: [] },
-      { text: 'Who owns the largest token accounts: pools, exchanges and teams can’t always be told apart.', ids: ['E-z2h6p'] },
+      { text: 'How many people hold it. The source didn’t say, so it shows as unknown, not zero.', ids: [] },
+      { text: 'Who owns the biggest wallets. Exchanges, pools and teams can look alike.', ids: ['E-z2h6p'] },
     ],
   },
 ];
 
 const CHECKS: { label: string; out: string; cls: 'clear' | 'flag' | 'unknown'; id: string }[] = [
-  { label: 'Mint authority', out: 'Not flagged', cls: 'clear', id: 'E-m4r8c' },
-  { label: 'Freeze authority', out: 'Not flagged', cls: 'clear', id: 'E-m4r8c' },
-  { label: 'Concentration', out: 'Flagged', cls: 'flag', id: 'E-z2h6p' },
-  { label: 'Liquidity', out: 'Unknown', cls: 'unknown', id: '' },
+  { label: 'No new tokens can be made', out: 'OK', cls: 'clear', id: 'E-m4r8c' },
+  { label: 'Wallets can’t be frozen', out: 'OK', cls: 'clear', id: 'E-m4r8c' },
+  { label: 'Top 10 wallets hold most of it', out: 'Warning', cls: 'flag', id: 'E-z2h6p' },
+  { label: 'Size of the trading pool', out: 'Unknown', cls: 'unknown', id: '' },
 ];
 
 export function SampleReport() {
@@ -50,8 +50,8 @@ export function SampleReport() {
       <div className="sr-head">
         <div>
           <p className="sr-k mono">Example token · mint ····</p>
-          <h3 className="sr-band"><span className="band band-material-risks-observed">{BAND.label}</span></h3>
-          <p className="sr-blurb">{BAND.blurb}</p>
+          <h3 className="sr-band"><span className="band band-material-risks-observed">Some warning signs</span></h3>
+          <p className="sr-blurb">1 of the 3 safety checks we could run raised a warning. Foton band: {BAND.label}.</p>
         </div>
         <dl className="sr-meta mono">
           <div><dt>Mode</dt><dd>Sample</dd></div>
@@ -77,7 +77,7 @@ export function SampleReport() {
       </div>
 
       <div className="sr-checks">
-        <p className="sr-k mono">Documented checks · computed in code, not by a model</p>
+        <p className="sr-k mono">Safety checks · the same rules every time</p>
         <ul>
           {CHECKS.map((c) => (
             <li key={c.label} className={`sr-check sr-check-${c.cls}`}>
@@ -90,7 +90,7 @@ export function SampleReport() {
       </div>
 
       <footer className="sr-foot mono">
-        <span>Sources: CoinGecko on-chain API · Solana JSON-RPC</span>
+        <span>Data: CoinGecko · Solana</span>
         <span>Research, not financial advice</span>
       </footer>
     </article>

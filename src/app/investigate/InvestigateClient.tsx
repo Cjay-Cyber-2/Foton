@@ -47,7 +47,7 @@ export function InvestigateClient() {
         <p className="lede">Paste an exact Solana mint address or search by name. You confirm the address before anything runs.</p>
         <TokenFinder onConfirm={go} initial={params.get('mint') ?? params.get('q') ?? ''} autoFocus />
         <p className="meta" style={{ textAlign: 'center', marginTop: 20 }}>
-          {key ? 'Using your Gemini key for this tab.' : 'No account, wallet or personal key needed. Runs on a shared free-tier AI quota.'}{' '}
+          {key ? 'Using your own key for this tab.' : 'No account, wallet or personal key needed. Runs on a shared free-tier AI quota.'}{' '}
           <button className="link-btn" onClick={() => settingsDialog.open()}>{key ? 'Change' : 'Use your own key'}</button>
         </p>
       </section>
@@ -65,7 +65,7 @@ export function InvestigateClient() {
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             {state.error.retryable && !['guest_session_quota', 'guest_disabled', 'no_shared_key'].includes(state.error.code) && <button className="btn btn-primary btn-sm" onClick={() => start(mint)}>Try again</button>}
             {['guest_session_quota', 'ip_quota', 'no_shared_key', 'guest_disabled'].includes(state.error.code) || /quota/i.test(state.error.message) ? (
-              <button className={`btn ${state.error.retryable && state.error.code !== 'guest_session_quota' ? 'btn-ghost' : 'btn-primary'} btn-sm`} onClick={() => settingsDialog.open()}>Use my own Gemini key</button>
+              <button className={`btn ${state.error.retryable && state.error.code !== 'guest_session_quota' ? 'btn-ghost' : 'btn-primary'} btn-sm`} onClick={() => settingsDialog.open()}>Use my own key</button>
             ) : null}
             <Link className="btn btn-ghost btn-sm" href="/reports">Open a saved report</Link>
             <button className="btn btn-quiet btn-sm" onClick={() => { reset(); setMint(null); router.replace('/investigate'); }}>New token</button>

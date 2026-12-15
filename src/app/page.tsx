@@ -11,25 +11,25 @@ import { SampleReport } from '@/components/landing/SampleReport';
 
 /* Abilities name the real read-only tools each investigator can call (src/server/agents/tools.ts). */
 const LENS = [
-  { tool: 'market_snapshot', text: 'Price, 24-hour volume, and market cap or FDV where CoinGecko reports them.' },
-  { tool: 'pool_profile', text: 'Where trading actually happens: the deepest pool, its reserve, its age and its activity.' },
-  { tool: 'market_history', text: 'Up to 30 days of daily closes, to test whether the activity holds up over time.' },
+  { tool: 'market_snapshot', label: 'Price and trading', text: 'What it costs and how much changed hands today.' },
+  { tool: 'pool_profile', label: 'Where it trades', text: 'How much money sits in its main trading pool, and how long that pool has existed.' },
+  { tool: 'market_history', label: 'The last 30 days', text: 'Whether the activity holds up over time or was a one-day spike.' },
 ];
 const PROBE = [
-  { tool: 'mint_state', text: 'Asks Solana directly whether anyone can still mint new supply or freeze accounts, and which token extensions are on.' },
-  { tool: 'account_concentration', text: 'How much supply the largest token accounts hold, and how many distinct owners sit behind them.' },
-  { tool: 'pool_profile', text: 'Whether liquidity is deep enough, and old enough, to matter.' },
+  { tool: 'mint_state', label: 'Hidden powers', text: 'Can anyone still create more tokens or freeze people’s wallets? Asked straight from Solana.' },
+  { tool: 'account_concentration', label: 'Who holds it', text: 'How much the 10 biggest wallets own.' },
+  { tool: 'pool_profile', label: 'Easy to sell?', text: 'Whether there is enough money in the pool to sell without the price collapsing.' },
 ];
 
 type TrustRow = { k: string; v: string; link?: { href: string; label: string; ext: boolean } };
 const TRUST: TrustRow[] = [
-  { k: 'Data', v: 'Market, pool and price-history data from CoinGecko’s on-chain API. Mint, supply and largest-account data straight from Solana JSON-RPC.', link: { href: 'https://www.coingecko.com', label: 'Market data by CoinGecko', ext: true } },
-  { k: 'Evidence', v: 'Every figure links to the tool call, source URL and fetch time that produced it. Models can cite a record; they can never write its value.' },
-  { k: 'Unknowns', v: 'Missing data stays visibly missing, never zero, and every report lists what it couldn’t see.' },
-  { k: 'Checks', v: 'Risk thresholds run in code, not in a model. The same evidence always gives the same result.' },
+  { k: 'Data', v: 'Prices and trading data from CoinGecko. Token rules and wallet data straight from the Solana blockchain.', link: { href: 'https://www.coingecko.com', label: 'Market data by CoinGecko', ext: true } },
+  { k: 'Sources', v: 'Tap any number to see where it came from and when. The AI can point to a number, never make one up.' },
+  { k: 'Gaps', v: 'If something can’t be checked, the report says so. It never fills the gap with a guess.' },
+  { k: 'Checks', v: 'The safety checks follow fixed rules, so the same data always gives the same verdict.' },
   { k: 'Access', v: 'No account, no wallet, nothing to sign. Foton only reads public data.' },
-  { k: 'Your key', v: 'Optional. A personal Gemini key lives in this tab’s memory only. It is never stored or logged.' },
-  { k: 'Limits', v: 'A run is a snapshot, and token accounts are not people. Research, not financial advice.', link: { href: '/methodology', label: 'Methodology and limits', ext: false } },
+  { k: 'Your key', v: 'Bring your own key if you like. An AI model is already connected, so you can start right away. A key you add stays in this tab only and is never saved.' },
+  { k: 'Limits', v: 'A report is a snapshot of one moment. It is research, not financial advice.', link: { href: '/methodology', label: 'Methodology and limits', ext: false } },
 ];
 
 function Abilities({ items, tone }: { items: typeof LENS; tone: 'gold' | 'coral' }) {
@@ -37,7 +37,7 @@ function Abilities({ items, tone }: { items: typeof LENS; tone: 'gold' | 'coral'
     <ul className={`abilities abilities-${tone}`}>
       {items.map((a, i) => (
         <li key={a.tool} className={`ability reveal d${Math.min(i + 1, 3)}`}>
-          <span className="ability-tool mono">{a.tool}</span>
+          <span className="ability-tool">{a.label}</span>
           <span className="ability-text">{a.text}</span>
         </li>
       ))}
@@ -53,18 +53,18 @@ export default function Home() {
         {/* ---------- hero ---------- */}
         <section className="hero" aria-labelledby="hero-title">
           <div className="wrap hero-copy">
-            <p className="eyebrow hero-eyebrow enter">Foton · AI research for Solana tokens</p>
+            <p className="eyebrow hero-eyebrow enter">Foton · Research any Solana token</p>
             <h1 id="hero-title" className="display hero-title">
-              <span className="hero-line enter">See what one</span>{' '}
-              <span className="hero-line enter">perspective misses.</span>
+              <span className="hero-line enter">Check a token</span>{' '}
+              <span className="hero-line enter">from both sides.</span>
             </h1>
             <p className="lede hero-lede enter">
-              Two AI investigators research any Solana token from opposite angles, cross-examine each other,
-              and hand you one report where every number links to its source.
+              Paste a Solana token. One AI looks for what’s good, another looks for what could go wrong.
+              You get one clear verdict, and every number shows where it came from.
             </p>
             <div className="hero-finder enter"><HeroFinder /></div>
             <p className="hero-note enter">
-              <span>Live CoinGecko and Solana data</span><span aria-hidden="true">·</span>
+              <span>Live data from CoinGecko and Solana</span><span aria-hidden="true">·</span>
               <span>No account or wallet</span><span aria-hidden="true">·</span>
               <span>Read-only research, not financial advice</span>
             </p>
@@ -110,7 +110,7 @@ export default function Home() {
             <div className="meet-copy">
               <p className="eyebrow reveal">02 · The advocate</p>
               <h2 id="lens-title" className="meet-name t-gold reveal d1">Lens</h2>
-              <p className="meet-role reveal d2">Builds the strongest case the evidence will honestly carry.</p>
+              <p className="meet-role reveal d2">Looks for what’s genuinely good about the token.</p>
               <Abilities items={LENS} tone="gold" />
             </div>
           </ScrollScene>
@@ -125,7 +125,7 @@ export default function Home() {
             <div className="meet-copy">
               <p className="eyebrow reveal">03 · The skeptic</p>
               <h2 id="probe-title" className="meet-name t-coral reveal d1">Probe</h2>
-              <p className="meet-role reveal d2">Looks for what could break, without assuming bad intent.</p>
+              <p className="meet-role reveal d2">Looks for what could go wrong.</p>
               <Abilities items={PROBE} tone="coral" />
             </div>
           </ScrollScene>
@@ -134,11 +134,11 @@ export default function Home() {
         {/* ---------- rules interlude ---------- */}
         <section className="scene rules" aria-labelledby="rules-title">
           <div className="wrap rules-grid">
-            <h2 id="rules-title" className="h2 reveal">Opposite angles.<br /><span className="dim">The same rules.</span></h2>
+            <h2 id="rules-title" className="h2 reveal">Opposite sides.<br /><span className="dim">The same rules.</span></h2>
             <ol className="rules-list">
-              <li className="reveal d1"><span className="rules-n mono">i</span>Every claim must cite evidence the investigator fetched itself.</li>
-              <li className="reveal d2"><span className="rules-n mono">ii</span>They work in parallel, and neither sees the other’s findings until cross-examination.</li>
-              <li className="reveal d3"><span className="rules-n mono">iii</span>Lens isn’t the optimist and Probe isn’t the cynic. Both must cite, and both can be wrong.</li>
+              <li className="reveal d1"><span className="rules-n mono">i</span>Every point must show the data behind it.</li>
+              <li className="reveal d2"><span className="rules-n mono">ii</span>They work separately, so neither copies the other.</li>
+              <li className="reveal d3"><span className="rules-n mono">iii</span>Then they question each other, and both can be proven wrong.</li>
             </ol>
           </div>
         </section>
@@ -152,11 +152,10 @@ export default function Home() {
         <section className="scene report-scene" aria-labelledby="report-scene-title">
           <div className="wrap">
             <p className="eyebrow reveal">05 · The report</p>
-            <h2 id="report-scene-title" className="h2 scene-title reveal d1">One report.<br /><span className="dim">Every number traceable.</span></h2>
+            <h2 id="report-scene-title" className="h2 scene-title reveal d1">One clear verdict.<br /><span className="dim">Every number sourced.</span></h2>
             <p className="lede report-lede reveal d2">
-              Aperture, a neutral stage rather than a third opinion, re-fetches the price, runs fixed checks in code
-              and sorts every finding into supported, contested and unknown. It cannot add a number that isn’t in
-              the evidence ledger.
+              A neutral final step double-checks the price, runs the same safety checks every time and writes the
+              verdict in plain words. It can’t add a number that wasn’t collected.
             </p>
             <ScrollScene mode="center" className="sr-stage">
               <SampleReport />

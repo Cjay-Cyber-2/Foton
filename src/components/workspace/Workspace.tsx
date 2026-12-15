@@ -1,5 +1,5 @@
 'use client';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Check, Dispute, Evidence, Finding, Report, Role } from '@/shared/types';
 import { ASSESSMENT_COPY } from '@/shared/types';
 import { LensAvatar, ProbeAvatar, ApertureMark, phaseWord } from '@/components/agents/Avatars';
@@ -9,6 +9,7 @@ import { shortAddr } from '@/shared/mint';
 import { utc } from '@/lib/format';
 import { saveReport } from '@/lib/saved';
 import { reportToMarkdown } from '@/lib/exporters';
+import { VERDICT, verdictLine, tiles, keyNumbers, debateLine } from './plain';
 
 const ROLE = {
   advocate: { name: 'Lens', title: 'The Advocate', tone: 'gold' as const, brief: 'Builds the strongest case the market evidence honestly supports.' },
@@ -145,6 +146,11 @@ function CheckRow({ c, ev, onOpen }: { c: Check; ev: Record<string, Evidence>; o
 
 export function ReportView({ r, ev, onOpen, saved, onSave }: { r: Report; ev: Record<string, Evidence>; onOpen: (id: string) => void; saved?: boolean; onSave?: () => void }) {
   const a = ASSESSMENT_COPY[r.assessment];
+  const v = VERDICT[r.assessment];
+  const ts = tiles(r);
+  const nums = keyNumbers(r);
+  const good = r.advocate.filter((f) => f.direction !== 'risk').slice(0, 3);
+  const watch = [...r.skeptic, ...r.advocate.filter((f) => f.direction === 'risk')].filter((f) => f.direction !== 'support').slice(0, 3);
   const download = (name: string, body: string, type: string) => {
     const url = URL.createObjectURL(new Blob([body], { type }));
     const el = document.createElement('a');
@@ -154,51 +160,89 @@ export function ReportView({ r, ev, onOpen, saved, onSave }: { r: Report; ev: Re
     setTimeout(() => URL.revokeObjectURL(url), 2000);
   };
   const base = `foton-${(r.token.symbol ?? 'token').replace(/[^a-z0-9]/gi, '').toLowerCase() || 'token'}-${r.createdAt.slice(0, 10)}`;
+  const src = (id?: string) => (id && ev[id] ? <button type="button" className="src-btn" onClick={() => onOpen(id)} aria-label="See the source for this">Source</button> : null);
   return (
     <section className="report paper enter" aria-labelledby="report-title" id="report">
-      <div className="report-head">
-        <ApertureMark phase={r.state === 'complete' ? 'complete' : 'partial'} size={72} />
+      <p className="eyebrow" style={{ margin: 0 }}>The verdict · {r.mode === 'recorded' ? 'recorded' : 'checked'} {utc(r.createdAt).slice(0, 16)} UTC</p>
+      <div className={`verdict v-${v.tone}`}>
+        <span className="verdict-mark" aria-hidden="true">{v.tone === 'good' ? '✓' : v.tone === 'unknown' ? '?' : '!'}</span>
         <div style={{ minWidth: 0 }}>
-          <p className="eyebrow" style={{ margin: 0 }}>
-            {r.mode === 'recorded' ? 'Recorded report' : 'Live report'} · {utc(r.createdAt)} · {r.state === 'complete' ? 'Complete' : 'Partial'}
-          </p>
-          <h2 id="report-title" className="h2" style={{ marginTop: 8 }}>
-            <span className={`band band-${r.assessment}`}>{a.label}</span>
-          </h2>
-          <p className="muted" style={{ margin: '10px 0 0', maxWidth: '62ch' }}>{a.blurb}</p>
+          <h2 id="report-title" className="verdict-h">{v.headline}</h2>
+          <p className="verdict-line">{verdictLine(r)}</p>
+          <p className="meta" style={{ margin: '10px 0 0' }}>Foton band: <span className={`band sm band-${r.assessment}`}>{a.label}</span> · Research, not financial advice.</p>
         </div>
       </div>
       {r.state === 'partial' && (
         <div className="partial-note" role="note">
-          <strong>Partial report.</strong> {r.partialReasons.join(' · ')}
+          <strong>Some parts didn’t finish.</strong> The verdict uses only what we could check. {r.partialReasons.join(' · ')}
         </div>
       )}
-      <div className="report-body">
-        <div>
-          <p className="eyebrow">Reconciliation {r.synthesisBy === 'deterministic' ? '(written by documented rules)' : '(neutral synthesis)'}</p>
-          <p className="summary">{r.summary}</p>
-          {r.summaryEvidenceIds.length > 0 && <div className="ev-row">{r.summaryEvidenceIds.slice(0, 8).map((id) => (ev[id] ? <EvidenceChip key={id} e={ev[id]} onOpen={onOpen} tone="rose" /> : null))}</div>}
+
+      <h3 className="r-h">At a glance</h3>
+      <ul className="tiles">
+        {ts.map((t) => (
+          <li key={t.id} className={`tile t-${t.tone}`}>
+            <span className="tile-ic" aria-hidden="true">{t.tone === 'good' ? '✓' : t.tone === 'warn' ? '!' : '?'}</span>
+            <div style={{ minWidth: 0 }}>
+              <p className="tile-t"><span className="sr-only">{t.tone === 'good' ? 'Good: ' : t.tone === 'warn' ? 'Warning: ' : 'Unknown: '}</span>{t.title}</p>
+              <p className="tile-l">{t.line}</p>
+            </div>
+            {src(t.evidenceId)}
+          </li>
+        ))}
+      </ul>
+
+      {nums.length > 0 && (
+        <>
+          <dl className="nums">
+            {nums.map((n) => (
+              <div key={n.label}>
+                <dt>{n.label}</dt>
+                <dd><button type="button" className="num-btn" onClick={() => onOpen(n.evidenceId)} title="See the source">{n.value}</button></dd>
+              </div>
+            ))}
+          </dl>
+          <p className="meta" style={{ margin: '8px 0 0' }}>Market data from CoinGecko. Tap a number to see where it came from.</p>
+        </>
+      )}
+
+      <div className="sides">
+        <div className="side gold">
+          <p className="side-who"><LensAvatar phase="complete" size={28} /> Lens found</p>
+          <h3 className="side-h">What looks good</h3>
+          {good.length ? <ul>{good.map((f) => <li key={f.id}>{f.title}</li>)}</ul> : <p className="muted">Lens found nothing it could honestly call a strength.</p>}
         </div>
-        <div>
-          <p className="eyebrow">Documented checks</p>
-          <ul className="checks">{r.checks.map((c) => <CheckRow key={c.id} c={c} ev={ev} onOpen={onOpen} />)}</ul>
+        <div className="side coral">
+          <p className="side-who"><ProbeAvatar phase="complete" size={28} /> Probe found</p>
+          <h3 className="side-h">What to watch</h3>
+          {watch.length ? <ul>{watch.map((f) => <li key={f.id}>{f.title}</li>)}</ul> : <p className="muted">Probe found no clear risk in the evidence.</p>}
         </div>
       </div>
+      {r.disputes.length > 0 && <p className="debate"><span className="eyebrow">The debate</span> {debateLine(r.disputes[0], [...r.advocate, ...r.skeptic])}</p>}
+
+      <h3 className="r-h">In short</h3>
+      <p className="summary">{r.summary}</p>
+
       {r.unknowns.length > 0 && (
-        <div style={{ marginTop: 24 }}>
-          <p className="eyebrow">Unknown or unavailable</p>
+        <details className="plain-more">
+          <summary>What we couldn’t see ({r.unknowns.length})</summary>
           <ul className="unknowns">{r.unknowns.map((u, i) => <li key={i}>{u}</li>)}</ul>
-        </div>
+        </details>
       )}
+      <details className="plain-more">
+        <summary>How each check was measured</summary>
+        <ul className="checks">{r.checks.map((c) => <CheckRow key={c.id} c={c} ev={ev} onOpen={onOpen} />)}</ul>
+        <p className="meta" style={{ marginTop: 12 }}>
+          {r.evidence.length} evidence records · {r.modelCalls} AI calls · {(r.elapsedMs / 1000).toFixed(1)}s · {r.synthesisBy === 'deterministic' ? 'summary written by fixed rules' : 'summary written by a neutral AI pass'} · market data via {r.coingeckoSource === 'coingecko-api' ? 'CoinGecko API' : 'CoinGecko GeckoTerminal API'} · on-chain data via Solana RPC · {r.methodologyVersion}
+        </p>
+      </details>
+
       <div className="report-actions">
         {onSave && <button className="btn btn-ghost btn-sm" onClick={onSave} disabled={saved}>{saved ? 'Saved on this device' : 'Save on this device'}</button>}
         <button className="btn btn-ghost btn-sm" onClick={() => download(`${base}.md`, reportToMarkdown(r), 'text/markdown')}>Export Markdown</button>
         <button className="btn btn-ghost btn-sm" onClick={() => download(`${base}.json`, JSON.stringify(r, null, 2), 'application/json')}>Export JSON</button>
-        <span className="meta" style={{ marginLeft: 'auto' }}>
-          {r.evidence.length} evidence records · {r.modelCalls} model calls{Object.values(r.modelsUsed).length ? ` (${[...new Set(Object.values(r.modelsUsed))].join(', ')})` : ''} · {(r.elapsedMs / 1000).toFixed(1)}s · {r.coingeckoSource === 'coingecko-api' ? 'CoinGecko API' : 'CoinGecko GeckoTerminal API'} · {r.methodologyVersion}
-        </span>
       </div>
-      <p className="meta" style={{ marginTop: 16 }}>Research, not financial advice. A risk band is not a guarantee of safety or a recommendation to buy, sell or hold. Token accounts are not people.</p>
+      <p className="meta" style={{ marginTop: 16 }}>Research, not financial advice. A verdict is not a guarantee of safety or a reason to buy, sell or hold. Wallet counts are accounts, not people.</p>
     </section>
   );
 }
@@ -207,9 +251,45 @@ export function Workspace({ s, onCancel, onRerun }: { s: RunState; onCancel: () 
   const [open, setOpen] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const running = s.status === 'running' || s.status === 'starting';
+  const done = !!s.report && !running;
+  const wasRunning = useRef(false);
+  useEffect(() => {
+    // When a live run finishes, the working view folds away; bring the verdict into view.
+    if (running) wasRunning.current = true;
+    else if (done && wasRunning.current) {
+      wasRunning.current = false;
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }));
+    }
+  }, [running, done]);
   const t = s.token;
   const elapsed = useMemo(() => (s.startedAt ? s.startedAt : 0), [s.startedAt]);
   void elapsed;
+  const investigation = (
+    <>
+      <p className="meta stage-note">
+        Lens and Probe work at the same time, separately. Neither sees the other’s work until the debate.
+      </p>
+
+      <div className="agents">
+        <AgentColumn role="advocate" s={s} onOpen={setOpen} />
+        <div className="agents-divider" aria-hidden="true" />
+        <AgentColumn role="skeptic" s={s} onOpen={setOpen} />
+      </div>
+
+      {(s.disputes.length > 0 || s.phase.skeptic.phase === 'challenging') && (
+        <section className="xsec" aria-labelledby="x-title">
+          <div className="sec-head">
+            <h2 id="x-title" className="h3">The debate</h2>
+            <span className="meta">Probe questions one of Lens’s points. Lens answers once.</span>
+          </div>
+          {s.disputes.length === 0 && <div className="xexam pending">Probe is choosing which of Lens’s findings to test…</div>}
+          {s.disputes.map((d) => <CrossExam key={d.id} d={d} s={s} onOpen={setOpen} />)}
+        </section>
+      )}
+
+    </>
+  );
   return (
     <div className="ws">
       <div className="identity enter">
@@ -230,26 +310,7 @@ export function Workspace({ s, onCancel, onRerun }: { s: RunState; onCancel: () 
         </div>
       </div>
 
-      <p className="meta stage-note">
-        Both investigators work in parallel and independently: neither sees the other’s findings until cross-examination.
-      </p>
-
-      <div className="agents">
-        <AgentColumn role="advocate" s={s} onOpen={setOpen} />
-        <div className="agents-divider" aria-hidden="true" />
-        <AgentColumn role="skeptic" s={s} onOpen={setOpen} />
-      </div>
-
-      {(s.disputes.length > 0 || s.phase.skeptic.phase === 'challenging') && (
-        <section className="xsec" aria-labelledby="x-title">
-          <div className="sec-head">
-            <h2 id="x-title" className="h3">Cross-examination</h2>
-            <span className="meta">One bounded round. Agreement is recorded as agreement.</span>
-          </div>
-          {s.disputes.length === 0 && <div className="xexam pending">Probe is choosing which of Lens’s findings to test…</div>}
-          {s.disputes.map((d) => <CrossExam key={d.id} d={d} s={s} onOpen={setOpen} />)}
-        </section>
-      )}
+      {!done && investigation}
 
       {s.arbiter.phase !== 'idle' && !s.report && (
         <section className="converge enter" aria-live="polite">
@@ -270,6 +331,16 @@ export function Workspace({ s, onCancel, onRerun }: { s: RunState; onCancel: () 
           saved={saved}
           onSave={s.report.mode === 'live' ? () => { saveReport(s.report!); setSaved(true); } : undefined}
         />
+      )}
+
+      {done && (
+        <details className="full-run">
+          <summary>
+            <span className="full-run-t">See the full investigation</span>
+            <span className="meta">What each investigator checked, every source, and the debate</span>
+          </summary>
+          {investigation}
+        </details>
       )}
 
       {s.notes.length > 0 && (

@@ -242,10 +242,11 @@ dialog.settings[open] { animation: pop .32s var(--ease-out) both; }
 .doc-head .display { font-size: clamp(40px, 6.4vw, 104px); max-width: 14ch; margin-top: 18px; }
 .doc-head .lede { margin-top: 28px; }
 .doc-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: clamp(32px, 6vw, 96px); padding: 56px 0 96px; }
-@media (max-width: 900px) { .doc-layout { grid-template-columns: minmax(0, 1fr); } .doc-toc { display: none; } }
 .doc-toc { position: sticky; top: calc(var(--nav-h) + 24px); align-self: start; display: grid; gap: 2px; font-size: 14px; }
 .doc-toc a { color: var(--subtle); text-decoration: none; padding: 6px 0; transition: color .2s; }
 .doc-toc a:hover { color: var(--fg); }
+/* Mobile: the section list is not sticky and stays out of the reading column. Placed after the base rule so it wins. */
+@media (max-width: 900px) { .doc-layout { grid-template-columns: minmax(0, 1fr); } .doc-toc { display: none !important; position: static; } }
 .doc { max-width: 760px; }
 .doc section { padding-bottom: 48px; margin-bottom: 48px; border-bottom: 1px solid var(--line-soft); scroll-margin-top: calc(var(--nav-h) + 16px); }
 .doc section:last-child { border-bottom: 0; }
