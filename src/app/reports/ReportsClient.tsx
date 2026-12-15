@@ -5,7 +5,8 @@ import { useSearchParams, useRouter } from 'next/navigation';
 import { listSaved, getSaved, deleteSaved, type SavedMeta } from '@/lib/saved';
 import { useInvestigation } from '@/lib/useInvestigation';
 import { Workspace } from '@/components/workspace/Workspace';
-import { ASSESSMENT_COPY, type Report } from '@/shared/types';
+import { type Report } from '@/shared/types';
+import { VERDICT } from '@/components/workspace/plain';
 import { shortAddr } from '@/shared/mint';
 import { utc } from '@/lib/format';
 import { InstallButton } from '@/components/ui/Pwa';
@@ -53,7 +54,7 @@ export function ReportsClient() {
               <Link href={`/reports?id=${m.runId}`} className="saved-link">
                 <span className="saved-name">{m.name ?? 'Token'} {m.symbol && m.symbol.toLowerCase() !== (m.name ?? '').toLowerCase() && <span className="muted">{m.symbol}</span>}</span>
                 <span className="mono meta">{shortAddr(m.mint, 6)}</span>
-                <span className={`band band-${m.assessment} sm`}>{ASSESSMENT_COPY[m.assessment].label}</span>
+                <span className={`band band-${m.assessment} sm`}>{VERDICT[m.assessment].headline}</span>
                 <span className="meta">{utc(m.createdAt)}{m.state === 'partial' ? ' · partial' : ''}</span>
               </Link>
               <button className="btn btn-quiet btn-sm" onClick={() => { deleteSaved(m.runId); setItems(listSaved()); }} aria-label={`Delete saved report for ${m.name ?? m.mint}`}>Delete</button>

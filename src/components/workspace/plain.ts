@@ -28,15 +28,17 @@ const compactUsd = (n: number) => {
 };
 
 export function verdictLine(r: Report): string {
-  const known = r.checks.filter((c) => c.outcome !== 'unknown' && c.id !== 'freshness');
+  const known = r.checks.filter((c) => c.outcome !== 'unknown');
   const flags = known.filter((c) => c.outcome === 'flag').length;
+  const drift = r.checks.some((c) => c.id === 'freshness' && c.outcome === 'flag');
   switch (r.assessment) {
     case 'limited-observed-risks':
-      return `None of the ${known.length} safety checks we could run raised a warning. That is not a promise that it is safe.`;
+      return drift
+        ? 'No safety check raised a warning, but the price moved a lot while we checked. That is not a promise that it is safe.'
+        : `All ${known.length} checks we could run came back fine. That is not a promise that it is safe.`;
     case 'material-risks-observed':
-      return `${flags} of the ${known.length} safety checks we could run raised a warning. Read what to watch before deciding.`;
     case 'elevated-observed-risk':
-      return `${flags} of the ${known.length} safety checks we could run raised a warning.`;
+      return `${flags} of the ${known.length} checks we could run raised a warning. Read what to watch before deciding.`;
     default:
       return 'We could not read enough of the basics to give a fair verdict.';
   }
@@ -134,6 +136,6 @@ export function debateLine(d: Dispute, findings: Finding[]): string {
   const f = findings.find((x) => x.id === d.claimId);
   const what = f ? `“${f.title}”` : 'one of Lens’s points';
   const reply = d.responseStance === 'maintain' ? 'Lens stood by it' : d.responseStance === 'concede' ? 'Lens backed down' : d.responseStance === 'qualify' ? 'Lens added a caveat' : 'Lens did not reply in time';
-  const end = { supported: 'The point stands.', contested: 'It only holds with that caveat.', unresolved: 'The evidence could not settle it.', agreement: '' }[d.resolution];
+  const end = { supported: 'The point stands.', contested: 'So the point only partly holds.', unresolved: 'The evidence could not settle it.', agreement: '' }[d.resolution];
   return `Probe questioned ${what}. ${reply}. ${end}`;
 }
