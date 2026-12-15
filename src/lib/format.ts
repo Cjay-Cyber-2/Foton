@@ -8,8 +8,8 @@ export function fmtValue(e: Evidence): string {
   if (e.unit === 'USD' && n !== null) return e.metric === 'market.price_usd' || e.metric === 'verify.price_usd' ? priceUsd(n) : fmtUsd(n);
   if (e.unit === '%' && n !== null) return `${n > 0 && /change|drawdown/.test(e.metric) ? '+' : ''}${e.value}%`;
   if (e.unit === '×') return `${e.value}×`;
-  if (n !== null && /^\d+$/.test(e.value) && n >= 1000) return n.toLocaleString('en-US');
-  return e.unit && !['tokens', ''].includes(e.unit) && n !== null ? `${e.value} ${e.unit}` : e.value;
+  const shown = n !== null && /^\d+$/.test(e.value) && n >= 1000 ? n.toLocaleString('en-US') : e.value;
+  return e.unit && !['tokens', ''].includes(e.unit) && n !== null ? `${shown} ${e.unit}` : shown;
 }
 
 export function priceUsd(n: number) {
