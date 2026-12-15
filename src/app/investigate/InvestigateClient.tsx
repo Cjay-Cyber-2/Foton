@@ -63,9 +63,9 @@ export function InvestigateClient() {
             <p style={{ margin: '6px 0 0' }}>{state.error.message}</p>
           </div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            {state.error.retryable && <button className="btn btn-primary btn-sm" onClick={() => start(mint)}>Try again</button>}
+            {state.error.retryable && !['guest_session_quota', 'guest_disabled', 'no_shared_key'].includes(state.error.code) && <button className="btn btn-primary btn-sm" onClick={() => start(mint)}>Try again</button>}
             {['guest_session_quota', 'ip_quota', 'no_shared_key', 'guest_disabled'].includes(state.error.code) || /quota/i.test(state.error.message) ? (
-              <button className="btn btn-ghost btn-sm" onClick={() => settingsDialog.open()}>Use my own Gemini key</button>
+              <button className={`btn ${state.error.retryable && state.error.code !== 'guest_session_quota' ? 'btn-ghost' : 'btn-primary'} btn-sm`} onClick={() => settingsDialog.open()}>Use my own Gemini key</button>
             ) : null}
             <Link className="btn btn-ghost btn-sm" href="/reports">Open a saved report</Link>
             <button className="btn btn-quiet btn-sm" onClick={() => { reset(); setMint(null); router.replace('/investigate'); }}>New token</button>
