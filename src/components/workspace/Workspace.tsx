@@ -220,9 +220,10 @@ export function ReportView({ r, ev, onOpen, saved, onSave }: { r: Report; ev: Re
       </div>
       {r.disputes.length > 0 && <p className="debate"><span className="eyebrow">The debate</span> {debateLine(r.disputes[0], [...r.advocate, ...r.skeptic])}</p>}
 
-      <h3 className="r-h">In short</h3>
-      <p className="summary">{r.summary}</p>
-
+      <details className="plain-more" style={{ marginTop: 28 }}>
+        <summary>Read the full written summary</summary>
+        <p className="summary">{r.summary}</p>
+      </details>
       {r.unknowns.length > 0 && (
         <details className="plain-more">
           <summary>What we couldn’t see ({r.unknowns.length})</summary>
