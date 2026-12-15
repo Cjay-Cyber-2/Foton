@@ -17,6 +17,7 @@ export const FREE_TIER_MODEL_ALLOWLIST = new Set([
   'gemini-3.5-flash',
   'gemini-3-flash',
   'gemini-3-flash-lite',
+  'gemini-3.1-flash-lite',
   'gemini-2.5-flash',
   'gemini-2.5-flash-lite',
   'gemini-2.0-flash',
@@ -27,11 +28,13 @@ export function getConfig() {
   const e = process.env;
   const investigatorModels = list(e.GEMINI_INVESTIGATOR_MODELS ?? e.GEMINI_INVESTIGATOR_MODEL, [
     'gemini-3.5-flash-lite',
+    'gemini-3.1-flash-lite',
     'gemini-2.5-flash-lite',
   ]).filter((m) => FREE_TIER_MODEL_ALLOWLIST.has(m));
   const adjudicatorModels = list(e.GEMINI_ADJUDICATOR_MODELS ?? e.GEMINI_ADJUDICATOR_MODEL, [
     'gemini-3.8-flash',
     'gemini-3.5-flash-lite',
+    'gemini-3.1-flash-lite',
     'gemini-2.5-flash',
   ]).filter((m) => FREE_TIER_MODEL_ALLOWLIST.has(m));
   const plan = (e.COINGECKO_PLAN ?? 'demo').toLowerCase() === 'pro' ? 'pro' : 'demo';

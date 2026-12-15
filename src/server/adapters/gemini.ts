@@ -47,7 +47,9 @@ async function once(model: string, a: GenerateArgs): Promise<unknown> {
         contents: [{ role: 'user', parts: [{ text: a.user }] }],
         generationConfig: {
           temperature: a.temperature ?? 0.4,
-          maxOutputTokens: a.maxOutputTokens ?? 2048,
+          // Newer Flash models think before answering and those tokens count against this cap,
+          // so a tight cap truncates the JSON. Keep a generous floor; the free tier does not bill it.
+          maxOutputTokens: Math.max(a.maxOutputTokens ?? 2048, 4096),
           responseMimeType: 'application/json',
           responseSchema: a.schema,
         },
@@ -104,6 +106,8 @@ export async function generateJson<T>(a: GenerateArgs): Promise<{ data: T; model
   const models = fresh.length ? fresh : allowed;
   if (!models.length) throw new GeminiError('model_unavailable', 'No allowlisted model configured');
   let last: GeminiError | null = null;
+  // The most telling failure: a model that answered badly says more than a fallback that does not exist.
+  let telling: GeminiError | null = null;
   for (const model of models) {
     if (a.stats.calls >= a.stats.max) throw new GeminiError('budget', 'Model call budget for this run is used up');
     a.stats.calls++;
@@ -119,12 +123,16 @@ export async function generateJson<T>(a: GenerateArgs): Promise<{ data: T; model
         // A missing model generated nothing, so it does not count against the run budget.
         a.stats.calls--;
         UNAVAILABLE.set(model, Date.now() + UNAVAILABLE_MS);
+      } else if (!telling || telling.code !== 'quota') {
+        telling = err;
       }
       if (err.code === 'quota' && model === models[models.length - 1]) throw err;
       // otherwise try next model
     }
   }
-  throw last ?? new GeminiError('unknown', 'Gemini call failed');
+  // Only report "no model available" when every model really was unavailable; otherwise one
+  // missing fallback would be mistaken for a dead key and stop the whole run.
+  throw telling ?? last ?? new GeminiError('unknown', 'Gemini call failed');
 }
 
 /** Minimal generation to prove a key + model actually generate (not just list). */
