@@ -1,0 +1,24 @@
+/* ================= Brand image slots ================= */
+.bimg { position: relative; width: 100%; isolation: isolate; }
+.bimg-fill { position: absolute; inset: 0; }
+.bimg-ph, .bimg-img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.bimg-img { object-fit: contain; opacity: 0; transition: opacity 1.2s var(--ease-slow); }
+.bimg-fill .bimg-img { object-fit: cover; }
+.bimg[data-loaded] .bimg-img { opacity: 1; }
+.bimg-ph { display: grid; place-items: center; }
+
+/* ================= Code-drawn placeholders ================= */
+.ph { position: relative; width: 100%; height: 100%; display: grid; place-items: center; }
+.ph-ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.ph-ring g, .ph-ring circle { transform-box: view-box; transform-origin: 200px 200px; }
+.ph-core { position: relative; width: 74%; height: 74%; display: grid; place-items: center; }
+.ph-core > svg { width: 100%; height: 100%; }
+.ph-aperture .ph-core { width: 60%; height: 60%; }
+
+.ph-turn { animation: phTurn 160s linear infinite; }
+.ph-turn-rev { animation: phTurn 220s linear infinite reverse; }
+.ph-scan { animation: phTurn 18s linear infinite; }
+.ph[data-paused] * { animation-play-state: paused !important; }
+@keyframes phTurn { to { transform: rotate(360deg); } }
+
+.ph-atmo { position: absolute; inset: 0; width: 100%; height: 100%; }

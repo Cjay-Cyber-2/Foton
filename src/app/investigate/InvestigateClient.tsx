@@ -40,11 +40,11 @@ export function InvestigateClient() {
     return (
       <section className="finder-hero">
         <div className="finder-avatars" aria-hidden="true">
-          <LensAvatar phase="planning" size={72} />
-          <ProbeAvatar phase="planning" size={72} />
+          <LensAvatar phase="planning" size={88} />
+          <ProbeAvatar phase="planning" size={88} />
         </div>
-        <h1 className="h2" style={{ textAlign: 'center' }}>Which token should they investigate?</h1>
-        <p className="lede" style={{ textAlign: 'center', margin: '12px auto 28px' }}>Paste an exact Solana mint address or search by name. You confirm the address before anything runs.</p>
+        <h1 className="finder-title">Which token should they investigate?</h1>
+        <p className="lede">Paste an exact Solana mint address or search by name. You confirm the address before anything runs.</p>
         <TokenFinder onConfirm={go} initial={params.get('mint') ?? params.get('q') ?? ''} autoFocus />
         <p className="meta" style={{ textAlign: 'center', marginTop: 20 }}>
           {key ? 'Using your Gemini key for this tab.' : 'No account, wallet or personal key needed. Runs on a shared free-tier AI quota.'}{' '}

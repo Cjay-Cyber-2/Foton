@@ -12,7 +12,7 @@ Every number in a report links to an evidence record with its source, endpoint a
 
 | Page | What it does |
 | --- | --- |
-| `/` | Launch page with the animated investigators, an illustrative cross-examination and a token finder |
+| `/` | Launch page: token finder, the two investigators, an illustrative cross-examination and a sample report |
 | `/investigate` | Live research workspace: both agents' tool calls and evidence stream in, then the cross-examination and the report |
 | `/reports` | Reports saved on this device, with Markdown and JSON export |
 | `/methodology` | Sources, the evidence ledger, the fixed checks and their thresholds, assessment bands and limits |
@@ -84,9 +84,13 @@ The streaming route sets `maxDuration = 60`, which fits Vercel's free plan.
 
 ## Design
 
-Midnight Ember palette (solid colours, no gradients in the identity), Space Grotesk for display, Inter for text, IBM Plex Mono for evidence. The mark is three interlocking crescents around a four-point aperture: gold for Lens, coral for Probe, rose for the evidence they reconcile. Lens and Probe are SVG artifacts with distinct geometry and motion vocabularies driven by real run phases (planning, fetching, evaluating, challenging, revising, complete, partial). Motion pauses off-screen and respects reduced-motion settings.
+Midnight Ember palette (solid colours, no gradients in the identity). The launch page is an editorial sequence, one idea per scroll scene: the hero bench where Lens and Probe converge on the Aperture as you scroll, the problem (one number, two honest readings), Lens, Probe, a pinned cross-examination, a sample report rendered as a bone "paper" document, sourcing and limits, then the close. Inter carries all display and UI type, Space Grotesk is kept for the wordmark only, and IBM Plex Mono is used for evidence. Real reports in the workspace use the same paper treatment.
 
-The cross-examination on the landing page is clearly labelled as illustrative and uses placeholder evidence IDs, not market figures.
+Lens and Probe are SVG artifacts with distinct geometry and motion vocabularies driven by real run phases. Scroll motion only animates transforms and opacity, pauses off-screen and in hidden tabs, and resolves to a static composed state under `prefers-reduced-motion` or the in-app Motion setting (Settings → Motion → Reduced, which sets `html[data-motion='off']`). Content is fully visible without JavaScript.
+
+Hero imagery uses a small slot system (`src/components/brand/`): `<BrandImage slot="lens-object" />` renders `/public/assets/<slot>.webp|png` when present and a code-drawn placeholder otherwise, in a fixed-ratio box. The image request list and prompts are in [`DESIGN_ASSETS.md`](DESIGN_ASSETS.md).
+
+All landing content that looks like data (the cross-examination and the sample report) is labelled illustrative, uses placeholder evidence IDs, and shows no market figures.
 
 ## Known limits
 

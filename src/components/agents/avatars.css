@@ -48,7 +48,8 @@
 .probe .seg { transition: transform .45s var(--ease), opacity .3s; }
 .probe .probe-sweep { opacity: 0; transition: opacity .3s; }
 .probe .probe-needle { transition: transform .45s var(--ease); }
-.probe .probe-core { transition: transform .5s var(--ease); }
+/* rotation lives in CSS (not the SVG attribute) so it composes with transform-origin correctly */
+.probe .probe-core { transform: rotate(45deg); transition: transform .5s var(--ease); }
 .probe .probe-orbit { transition: transform .6s var(--ease); }
 .probe .badge { animation: pop .35s var(--ease-out) both; }
 

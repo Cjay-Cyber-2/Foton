@@ -2,174 +2,209 @@ import Link from 'next/link';
 import { Nav } from '@/components/ui/Nav';
 import { Footer } from '@/components/ui/Footer';
 import { InstallButton } from '@/components/ui/Pwa';
-import { LensAvatar, ProbeAvatar, ApertureMark } from '@/components/agents/Avatars';
-import { HeroStage, HeroFinder, CrossExamDemo, RevealRoot, StartLink } from '@/components/landing/Landing';
+import { BrandImage } from '@/components/brand/BrandImage';
+import { LensObject, ProbeObject, ApertureObject } from '@/components/brand/Placeholders';
+import { HeroFinder, RevealRoot, StartLink, ScrollScene } from '@/components/landing/Landing';
+import { ConvergenceStage } from '@/components/landing/Hero';
+import { CrossExamScene } from '@/components/landing/CrossExam';
+import { SampleReport } from '@/components/landing/SampleReport';
 
-const LENS_TOOLS = ['Market snapshot', 'Pool profile', 'Price history'];
-const PROBE_TOOLS = ['Mint and freeze authority', 'Holder concentration', 'Pool profile', 'Market snapshot'];
+/* Abilities name the real read-only tools each investigator can call (src/server/agents/tools.ts). */
+const LENS = [
+  { tool: 'market_snapshot', text: 'Price, 24-hour volume, and market cap or FDV where CoinGecko reports them.' },
+  { tool: 'pool_profile', text: 'Where trading actually happens: the deepest pool, its reserve, its age and its activity.' },
+  { tool: 'market_history', text: 'Up to 30 days of daily closes, to test whether the activity holds up over time.' },
+];
+const PROBE = [
+  { tool: 'mint_state', text: 'Asks Solana directly whether anyone can still mint new supply or freeze accounts, and which token extensions are on.' },
+  { tool: 'account_concentration', text: 'How much supply the largest token accounts hold, and how many distinct owners sit behind them.' },
+  { tool: 'pool_profile', text: 'Whether liquidity is deep enough, and old enough, to matter.' },
+];
+
+type TrustRow = { k: string; v: string; link?: { href: string; label: string; ext: boolean } };
+const TRUST: TrustRow[] = [
+  { k: 'Data', v: 'Market, pool and price-history data from CoinGecko’s on-chain API. Mint, supply and largest-account data straight from Solana JSON-RPC.', link: { href: 'https://www.coingecko.com', label: 'Market data by CoinGecko', ext: true } },
+  { k: 'Evidence', v: 'Every figure links to the tool call, source URL and fetch time that produced it. Models can cite a record; they can never write its value.' },
+  { k: 'Unknowns', v: 'Missing data stays visibly missing, never zero, and every report lists what it couldn’t see.' },
+  { k: 'Checks', v: 'Risk thresholds run in code, not in a model. The same evidence always gives the same result.' },
+  { k: 'Access', v: 'No account, no wallet, nothing to sign. Foton only reads public data.' },
+  { k: 'Your key', v: 'Optional. A personal Gemini key lives in this tab’s memory only. It is never stored or logged.' },
+  { k: 'Limits', v: 'A run is a snapshot, and token accounts are not people. Research, not financial advice.', link: { href: '/methodology', label: 'Methodology and limits', ext: false } },
+];
+
+function Abilities({ items, tone }: { items: typeof LENS; tone: 'gold' | 'coral' }) {
+  return (
+    <ul className={`abilities abilities-${tone}`}>
+      {items.map((a, i) => (
+        <li key={a.tool} className={`ability reveal d${Math.min(i + 1, 3)}`}>
+          <span className="ability-tool mono">{a.tool}</span>
+          <span className="ability-text">{a.text}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 export default function Home() {
   return (
     <RevealRoot>
       <Nav />
-      <main id="main">
+      <main id="main" className="landing">
         {/* ---------- hero ---------- */}
-        <section className="hero">
-          <div className="wrap hero-grid">
-            <div className="hero-copy">
-              <p className="eyebrow enter">Adversarial research for Solana tokens</p>
-              <h1 className="display enter" style={{ animationDelay: '.06s' }}>
-                See what one <span className="hl-gold">perspective</span> <span className="hl-coral">misses.</span>
-              </h1>
-              <p className="lede enter" style={{ animationDelay: '.12s' }}>
-                Two AI investigators study the same token from opposite angles, using live CoinGecko market data and Solana on-chain state.
-                They cross-examine each other. Every number they use is cited. What can’t be verified is called unknown, never zero.
-              </p>
-              <div className="hero-finder enter" style={{ animationDelay: '.18s' }}>
-                <HeroFinder />
-              </div>
-              <div className="hero-chips enter" style={{ animationDelay: '.24s' }}>
-                <span className="chip chip-live"><span className="dot" />Live data</span>
-                <span className="chip">Every figure cited</span>
-                <span className="chip">Read-only</span>
-                <InstallButton />
-              </div>
-            </div>
-            <div className="hero-visual enter" style={{ animationDelay: '.1s' }}>
-              <HeroStage />
-            </div>
-          </div>
-        </section>
-
-        {/* ---------- problem ---------- */}
-        <section className="band-sec">
-          <div className="wrap">
-            <p className="eyebrow reveal">The problem</p>
-            <h2 className="h2 reveal d1">One assistant gives one confident story.</h2>
-            <p className="lede reveal d2" style={{ maxWidth: '62ch' }}>
-              Ask a single model about a long-tail token and it tends to pick a direction, then fill gaps with plausible numbers.
-              The same underlying data can support two very different readings. Foton makes both readings argue in the open.
+        <section className="hero" aria-labelledby="hero-title">
+          <div className="wrap hero-copy">
+            <p className="eyebrow hero-eyebrow enter">Foton · AI research for Solana tokens</p>
+            <h1 id="hero-title" className="display hero-title">
+              <span className="hero-line enter">See what one</span>{' '}
+              <span className="hero-line enter">perspective misses.</span>
+            </h1>
+            <p className="lede hero-lede enter">
+              Two AI investigators research any Solana token from opposite angles, cross-examine each other,
+              and hand you one report where every number links to its source.
             </p>
-            <div className="split reveal d2">
-              <div className="split-card gold">
-                <p className="mono split-k">Same source · reading A</p>
-                <p className="split-q">“Volume is high, so people must be using it.”</p>
+            <div className="hero-finder enter"><HeroFinder /></div>
+            <p className="hero-note enter">
+              <span>Live CoinGecko and Solana data</span><span aria-hidden="true">·</span>
+              <span>No account or wallet</span><span aria-hidden="true">·</span>
+              <span>Read-only research, not financial advice</span>
+            </p>
+          </div>
+          <ConvergenceStage />
+        </section>
+
+        {/* ---------- 01 problem ---------- */}
+        <section className="scene problem" aria-labelledby="problem-title">
+          <div className="wrap">
+            <p className="eyebrow reveal">01 · The problem</p>
+            <h2 id="problem-title" className="h2 scene-title reveal d1">One number.<br /><span className="dim">Two honest readings.</span></h2>
+            <div className="fork reveal d2">
+              <blockquote className="fork-read fork-a">
+                <p className="fork-who mono t-gold">Reading A</p>
+                <p className="fork-q">“Volume is high, so people are using it.”</p>
+              </blockquote>
+              <div className="fork-src">
+                <span className="fork-chip mono"><span className="fork-id">E-a3k9m</span><span>Volume, 24h</span></span>
+                <span className="fork-same mono">same evidence</span>
               </div>
-              <div className="split-mid" aria-hidden="true"><ApertureMark size={64} phase="idle" /></div>
-              <div className="split-card coral">
-                <p className="mono split-k">Same source · reading B</p>
-                <p className="split-q">“Volume is high, but one pool and a few wallets carry it.”</p>
-              </div>
+              <blockquote className="fork-read fork-b">
+                <p className="fork-who mono t-coral">Reading B</p>
+                <p className="fork-q">“Volume is high, but one pool and a few wallets carry it.”</p>
+              </blockquote>
             </div>
-            <p className="meta reveal" style={{ marginTop: 14 }}>Illustrative readings. No market figures shown.</p>
+            <div className="problem-foot reveal">
+              <p className="lede">
+                A single assistant tends to pick one reading and sound certain. Foton gives each reading its own
+                investigator, makes them argue in the open, and keeps the source on the table.
+              </p>
+              <p className="meta">Illustrative readings and placeholder evidence ID. No market figures shown.</p>
+            </div>
           </div>
         </section>
 
-        {/* ---------- investigators ---------- */}
-        <section className="band-sec" id="investigators">
-          <div className="wrap">
-            <p className="eyebrow reveal">Meet the investigators</p>
-            <h2 className="h2 reveal d1">Different methods. Different evidence. Same rules.</h2>
-            <div className="duo">
-              <article className="persona gold reveal">
-                <div className="persona-art"><LensAvatar size={140} phase="fetching" /></div>
-                <p className="mono persona-k">The advocate</p>
-                <h3 className="persona-name">Lens</h3>
-                <p className="persona-desc">Builds the strongest case that a token’s market activity is real and durable, but only from evidence it gathered itself. Its arcs rotate into focus as it works.</p>
-                <ul className="tools">{LENS_TOOLS.map((t) => <li key={t}>{t}</li>)}</ul>
-              </article>
-              <article className="persona coral reveal d1">
-                <div className="persona-art"><ProbeAvatar size={140} phase="fetching" /></div>
-                <p className="mono persona-k">The skeptic</p>
-                <h3 className="persona-name">Probe</h3>
-                <p className="persona-desc">Looks for what could break: who can still mint or freeze, how concentrated supply is, how thin liquidity runs. Its scanning beam sweeps the chain.</p>
-                <ul className="tools">{PROBE_TOOLS.map((t) => <li key={t}>{t}</li>)}</ul>
-              </article>
+        {/* ---------- 02 Lens ---------- */}
+        <section className="scene meet meet-lens" id="investigators" aria-labelledby="lens-title">
+          <ScrollScene className="wrap meet-grid" rest={0.5}>
+            <div className="meet-obj">
+              <BrandImage slot="lens-object" placeholder={<LensObject phase="evaluating" />} />
             </div>
-            <article className="aperture-row reveal">
-              <ApertureMark size={84} phase="converging" />
-              <div>
-                <p className="mono persona-k">Not a third opinion</p>
-                <h3 className="h3" style={{ margin: '2px 0 6px' }}>Aperture reconciles</h3>
-                <p className="muted" style={{ margin: 0, maxWidth: '70ch' }}>
-                  A neutral stage that re-fetches cited figures, runs fixed threshold checks, and writes the report from validated findings only.
-                  It cannot introduce numbers that aren’t in the evidence ledger.
-                </p>
-              </div>
-            </article>
-          </div>
+            <div className="meet-copy">
+              <p className="eyebrow reveal">02 · The advocate</p>
+              <h2 id="lens-title" className="meet-name t-gold reveal d1">Lens</h2>
+              <p className="meet-role reveal d2">Builds the strongest case the evidence will honestly carry.</p>
+              <Abilities items={LENS} tone="gold" />
+            </div>
+          </ScrollScene>
         </section>
 
-        {/* ---------- how ---------- */}
-        <section className="band-sec">
-          <div className="wrap">
-            <p className="eyebrow reveal">How a run works</p>
-            <h2 className="h2 reveal d1">Under a minute, from mint address to report.</h2>
-            <ol className="steps">
-              {[
-                ['Identify', 'Confirm the exact mint address. Search results show pools so look-alike tickers can’t slip through.'],
-                ['Investigate', 'Lens and Probe call read-only tools in parallel. Each result becomes evidence with an ID like E-00012.'],
-                ['Cross-examine', 'Probe challenges Lens’s strongest claim. Lens must maintain, qualify or concede, citing evidence.'],
-                ['Reconcile', 'Aperture re-verifies price, runs fixed checks, and separates supported, contested and unknown.'],
-              ].map(([t, d], k) => (
-                <li key={t} className={`step reveal d${Math.min(k, 3)}`}>
-                  <span className="step-n mono">{String(k + 1).padStart(2, '0')}</span>
-                  <h3 className="h3">{t}</h3>
-                  <p className="muted">{d}</p>
-                </li>
-              ))}
+        {/* ---------- 03 Probe ---------- */}
+        <section className="scene meet meet-probe" aria-labelledby="probe-title">
+          <ScrollScene className="wrap meet-grid" rest={0.5}>
+            <div className="meet-obj">
+              <BrandImage slot="probe-object" placeholder={<ProbeObject phase="fetching" />} />
+            </div>
+            <div className="meet-copy">
+              <p className="eyebrow reveal">03 · The skeptic</p>
+              <h2 id="probe-title" className="meet-name t-coral reveal d1">Probe</h2>
+              <p className="meet-role reveal d2">Looks for what could break, without assuming bad intent.</p>
+              <Abilities items={PROBE} tone="coral" />
+            </div>
+          </ScrollScene>
+        </section>
+
+        {/* ---------- rules interlude ---------- */}
+        <section className="scene rules" aria-labelledby="rules-title">
+          <div className="wrap rules-grid">
+            <h2 id="rules-title" className="h2 reveal">Opposite angles.<br /><span className="dim">The same rules.</span></h2>
+            <ol className="rules-list">
+              <li className="reveal d1"><span className="rules-n mono">i</span>Every claim must cite evidence the investigator fetched itself.</li>
+              <li className="reveal d2"><span className="rules-n mono">ii</span>They work in parallel, and neither sees the other’s findings until cross-examination.</li>
+              <li className="reveal d3"><span className="rules-n mono">iii</span>Lens isn’t the optimist and Probe isn’t the cynic. Both must cite, and both can be wrong.</li>
             </ol>
           </div>
         </section>
 
-        {/* ---------- cross-exam ---------- */}
-        <section className="band-sec">
-          <div className="wrap xgrid">
-            <div>
-              <p className="eyebrow reveal">The cross-examination</p>
-              <h2 className="h2 reveal d1">Claims have to survive the other side.</h2>
-              <p className="lede reveal d2">
-                A finding that can’t answer a challenge is marked contested. A concession is shown, not hidden.
-                Nothing in the final report reads as safe, a scam, or guaranteed.
-              </p>
-            </div>
-            <div className="reveal d1"><CrossExamDemo /></div>
+        {/* ---------- 04 cross-examination ---------- */}
+        <section className="scene-x" aria-label="Cross-examination">
+          <CrossExamScene />
+        </section>
+
+        {/* ---------- 05 report ---------- */}
+        <section className="scene report-scene" aria-labelledby="report-scene-title">
+          <div className="wrap">
+            <p className="eyebrow reveal">05 · The report</p>
+            <h2 id="report-scene-title" className="h2 scene-title reveal d1">One report.<br /><span className="dim">Every number traceable.</span></h2>
+            <p className="lede report-lede reveal d2">
+              Aperture, a neutral stage rather than a third opinion, re-fetches the price, runs fixed checks in code
+              and sorts every finding into supported, contested and unknown. It cannot add a number that isn’t in
+              the evidence ledger.
+            </p>
+            <ScrollScene mode="center" className="sr-stage">
+              <SampleReport />
+            </ScrollScene>
           </div>
         </section>
 
-        {/* ---------- trust ---------- */}
-        <section className="band-sec">
-          <div className="wrap">
-            <p className="eyebrow reveal">What you can trust</p>
-            <h2 className="h2 reveal d1">Built so the numbers can be checked.</h2>
-            <div className="trust">
-              {[
-                ['Evidence IDs', 'Every figure links to the tool call, source and timestamp that produced it.'],
-                ['Unknown ≠ zero', 'Missing data stays visibly missing. Gaps are listed in every report.'],
-                ['Fresh re-check', 'Cited prices are fetched again before the report and drift is flagged.'],
-                ['Your key, in memory', 'Bring your own Gemini key if you like. It lives in this tab only and is never stored.'],
-                ['Read-only', 'No wallet connection, no transactions, no trading actions.'],
-                ['Real sources', 'Market and pool data from CoinGecko’s on-chain API. Mint and holder data from Solana RPC.'],
-              ].map(([t, d], k) => (
-                <div key={t} className={`trust-item reveal d${k % 3}`}>
-                  <h3 className="h3">{t}</h3>
-                  <p className="muted">{d}</p>
+        {/* ---------- 06 trust ---------- */}
+        <section className="scene trust-scene" aria-labelledby="trust-title">
+          <div className="trust-atmo"><BrandImage slot="atmosphere" fit="fill" /></div>
+          <div className="wrap trust-grid">
+            <div>
+              <p className="eyebrow reveal">06 · Why trust it</p>
+              <h2 id="trust-title" className="h2 scene-title reveal d1">Built to be checked,<br /><span className="dim">not believed.</span></h2>
+            </div>
+            <dl className="trust-list">
+              {TRUST.map((t) => (
+                <div key={t.k} className="trust-row reveal">
+                  <dt className="mono">{t.k}</dt>
+                  <dd>
+                    {t.v}
+                    {t.link && (
+                      <>
+                        {' '}
+                        {t.link.ext
+                          ? <a className="text-link" href={t.link.href} target="_blank" rel="noopener noreferrer">{t.link.label} ↗</a>
+                          : <Link className="text-link" href={t.link.href}>{t.link.label}</Link>}
+                      </>
+                    )}
+                  </dd>
                 </div>
               ))}
-            </div>
+            </dl>
           </div>
         </section>
 
         {/* ---------- final ---------- */}
-        <section className="final">
-          <div className="wrap final-inner reveal">
-            <ApertureMark size={96} phase="complete" />
-            <h2 className="h2" style={{ textAlign: 'center' }}>Two perspectives. Evidence at the center.</h2>
-            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', justifyContent: 'center' }}>
-              <StartLink />
+        <section className="scene final" aria-labelledby="final-title">
+          <div className="wrap final-inner">
+            <div className="final-obj reveal">
+              <BrandImage slot="aperture-core" placeholder={<ApertureObject phase="complete" />} />
+            </div>
+            <h2 id="final-title" className="display final-title reveal d1">Two perspectives.<br /><span className="dim">Evidence at the center.</span></h2>
+            <div className="final-cta reveal d2">
+              <StartLink className="btn btn-primary" />
               <Link className="btn btn-ghost" href="/methodology">Read the methodology</Link>
             </div>
-            <p className="meta" style={{ textAlign: 'center' }}>Research only. Not financial advice.</p>
+            <div className="final-install reveal d3"><InstallButton /></div>
           </div>
         </section>
       </main>

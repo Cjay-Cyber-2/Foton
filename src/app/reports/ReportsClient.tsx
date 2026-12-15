@@ -27,22 +27,24 @@ export function ReportsClient() {
   if (id && state.report) {
     return (
       <>
-        <p className="meta" style={{ marginBottom: 12 }}><Link href="/reports">← Saved reports</Link> · Saved copy of a live run from {utc(state.report.createdAt)}. Nothing here was re-fetched.</p>
+        <p className="meta" style={{ margin: '28px 0 0' }}><Link href="/reports">← Saved reports</Link> · Saved copy of a live run from {utc(state.report.createdAt)}. Nothing here was re-fetched.</p>
         <Workspace s={state} onCancel={() => {}} onRerun={() => router.push(`/investigate?mint=${state.report!.mint}&go=1`)} />
       </>
     );
   }
 
   return (
-    <section style={{ paddingTop: 48 }}>
-      <p className="eyebrow">On this device</p>
-      <h1 className="h2">Saved reports</h1>
-      <p className="lede">Reports you chose to save live only in this browser and open offline. They contain public evidence, never keys.</p>
-      <div style={{ margin: '12px 0 28px' }}><InstallButton /></div>
+    <section>
+      <header className="page-head">
+        <p className="eyebrow" style={{ margin: 0 }}>On this device</p>
+        <h1 className="h2">Saved reports</h1>
+        <p className="lede">Reports you chose to save live only in this browser and open offline. They contain public evidence, never keys.</p>
+        <div style={{ marginTop: 20 }}><InstallButton /></div>
+      </header>
       {items.length === 0 ? (
-        <div className="panel" style={{ padding: 28 }}>
-          <p style={{ margin: 0 }}>No saved reports yet. Run an investigation and choose “Save on this device”.</p>
-          <Link className="btn btn-primary btn-sm" href="/investigate" style={{ marginTop: 16 }}>Investigate a token</Link>
+        <div className="empty-state">
+          <p>No saved reports yet. Run an investigation, then choose “Save on this device” on its report.</p>
+          <Link className="btn btn-primary" href="/investigate">Start an investigation <span className="arr" aria-hidden="true">→</span></Link>
         </div>
       ) : (
         <ul className="saved-list">

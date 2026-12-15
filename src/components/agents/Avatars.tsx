@@ -116,7 +116,7 @@ export function ProbeAvatar({ phase = 'idle', size = 88, label, className = '', 
       <g className="probe-needle">
         <rect x={C - 30} y={C + 10} width={18} height={6} rx={3} fill="var(--coral)" />
       </g>
-      <rect className="probe-core" x={C - 9} y={C - 9} width={18} height={18} rx={2} fill="none" stroke="var(--coral)" strokeWidth={5} transform={`rotate(45 ${C} ${C})`} />
+      <rect className="probe-core" x={C - 9} y={C - 9} width={18} height={18} rx={2} fill="none" stroke="var(--coral)" strokeWidth={5} />
       {typeof evidenceCount === 'number' && evidenceCount > 0 && size >= 64 ? (
         <g className="badge"><circle cx={102} cy={18} r={13} fill="var(--raised)" stroke="var(--coral)" strokeWidth={2} /><text x={102} y={22.5} textAnchor="middle" fontSize={13} fontWeight={700} fill="var(--fg)" fontFamily="var(--font-mono)">{evidenceCount}</text></g>
       ) : null}

@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { keystore, settingsDialog, useByokKey, useSettingsOpen } from '@/lib/keystore';
+import { motionPref, useMotionPref } from '@/lib/motion';
 
 export function SettingsDialog() {
   const open = useSettingsOpen();
@@ -10,6 +11,7 @@ export function SettingsDialog() {
   const [show, setShow] = useState(false);
   const [test, setTest] = useState<{ state: 'idle' | 'testing' | 'ok' | 'fail'; msg?: string }>({ state: 'idle' });
   const [consent, setConsent] = useState(false);
+  const motion = useMotionPref();
 
   useEffect(() => {
     const d = ref.current;
@@ -32,20 +34,24 @@ export function SettingsDialog() {
   return (
     <dialog ref={ref} className="settings" onClose={() => settingsDialog.close()} aria-labelledby="settings-title">
       <form method="dialog" className="settings-inner" onSubmit={(e) => e.preventDefault()}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start', gap: 16 }}>
+        <div className="settings-head">
           <div>
-            <p className="eyebrow" style={{ margin: 0 }}>AI access</p>
-            <h2 id="settings-title" className="h3" style={{ marginTop: 6 }}>Shared key or your own</h2>
+            <p className="eyebrow" style={{ margin: 0 }}>Settings</p>
+            <h2 id="settings-title" className="settings-title">AI access and motion</h2>
           </div>
-          <button type="button" className="btn btn-quiet btn-sm" onClick={() => settingsDialog.close()} aria-label="Close settings">Close</button>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={() => settingsDialog.close()} aria-label="Close settings">Close</button>
         </div>
 
+        <div className="settings-sec">
+        <p className="eyebrow" style={{ margin: 0 }}>AI access · shared key or your own</p>
         <div className="settings-mode">
           <div className={`mode ${!key ? 'on' : ''}`}>
+            <span className="mode-state">{!key ? '● In use' : 'Available'}</span>
             <strong>Shared (default)</strong>
             <span className="meta">Runs on Foton’s free-tier Gemini key. No account needed. Limited runs per browser per day while shared quota lasts.</span>
           </div>
           <div className={`mode ${key ? 'on' : ''}`}>
+            <span className="mode-state">{key ? '● In use' : 'Optional'}</span>
             <strong>Your Gemini key</strong>
             <span className="meta">Uses your Google project’s quota. Depending on your project’s billing settings, Google may charge you. Foton only calls free-tier models.</span>
           </div>
@@ -76,8 +82,19 @@ export function SettingsDialog() {
             <p className="meta" style={{ margin: 0 }}>The key test sends one tiny request to Gemini. Your key travels only over HTTPS in the request body, never in a URL.</p>
           </div>
         )}
-        <hr className="rule" />
         <p className="meta" style={{ margin: 0 }}>A personal key still uses Foton’s shared CoinGecko and Solana access. Only public token data is sent to the model; Google’s free-tier terms allow it to be used to improve their products.</p>
+        </div>
+
+        <div className="settings-sec">
+          <p className="eyebrow" style={{ margin: 0 }} id="motion-label">Motion</p>
+          <div style={{ display: 'flex', gap: 16, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'space-between' }}>
+            <p className="meta" style={{ margin: 0, maxWidth: '38ch' }}>Scroll scenes and investigator animations. “Reduced” keeps every state change but removes travel and loops. Your system setting is always respected.</p>
+            <div className="seg" role="group" aria-labelledby="motion-label">
+              <button type="button" aria-pressed={motion === 'system'} onClick={() => motionPref.set('system')}>Default</button>
+              <button type="button" aria-pressed={motion === 'off'} onClick={() => motionPref.set('off')}>Reduced</button>
+            </div>
+          </div>
+        </div>
       </form>
     </dialog>
   );

@@ -155,7 +155,7 @@ export function ReportView({ r, ev, onOpen, saved, onSave }: { r: Report; ev: Re
   };
   const base = `foton-${(r.token.symbol ?? 'token').replace(/[^a-z0-9]/gi, '').toLowerCase() || 'token'}-${r.createdAt.slice(0, 10)}`;
   return (
-    <section className="report enter" aria-labelledby="report-title" id="report">
+    <section className="report paper enter" aria-labelledby="report-title" id="report">
       <div className="report-head">
         <ApertureMark phase={r.state === 'complete' ? 'complete' : 'partial'} size={72} />
         <div style={{ minWidth: 0 }}>
