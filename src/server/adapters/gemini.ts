@@ -93,8 +93,15 @@ async function once(model: string, a: GenerateArgs): Promise<unknown> {
  * Falls through to the next model only for model_unavailable / bad_output / timeout
  * (never for invalid_key; quota moves on only if another model remains).
  */
+/** Models that answered 404/not-supported recently. A 404 costs no quota, so skip them for a while. */
+const UNAVAILABLE = new Map<string, number>();
+const UNAVAILABLE_MS = 10 * 60 * 1000;
+
 export async function generateJson<T>(a: GenerateArgs): Promise<{ data: T; model: string }> {
-  const models = a.models.filter((m) => FREE_TIER_MODEL_ALLOWLIST.has(m));
+  const allowed = a.models.filter((m) => FREE_TIER_MODEL_ALLOWLIST.has(m));
+  const now = Date.now();
+  const fresh = allowed.filter((m) => (UNAVAILABLE.get(m) ?? 0) < now);
+  const models = fresh.length ? fresh : allowed;
   if (!models.length) throw new GeminiError('model_unavailable', 'No allowlisted model configured');
   let last: GeminiError | null = null;
   for (const model of models) {
@@ -108,6 +115,11 @@ export async function generateJson<T>(a: GenerateArgs): Promise<{ data: T; model
       const err = e as GeminiError;
       last = err;
       if (err.code === 'invalid_key' || err.code === 'cancelled') throw err;
+      if (err.code === 'model_unavailable') {
+        // A missing model generated nothing, so it does not count against the run budget.
+        a.stats.calls--;
+        UNAVAILABLE.set(model, Date.now() + UNAVAILABLE_MS);
+      }
       if (err.code === 'quota' && model === models[models.length - 1]) throw err;
       // otherwise try next model
     }
@@ -128,7 +140,7 @@ export async function preflight(key: string, models: string[], signal?: AbortSig
     purpose: 'preflight',
     signal,
     timeoutMs: 12000,
-    maxOutputTokens: 20,
+    maxOutputTokens: 256,
     temperature: 0,
   });
   return model;

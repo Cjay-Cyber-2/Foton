@@ -1,0 +1,116 @@
+/* Living artifacts. Every state maps to a real server event (see AGENTS.md §7). */
+.avatar { overflow: visible; }
+.avatar g, .avatar rect, .avatar circle, .avatar line { transform-box: view-box; transform-origin: 60px 60px; }
+.avatar[data-paused] * { animation-play-state: paused !important; }
+
+/* ================= Lens (Advocate) ================= */
+.lens .ring { transition: transform .5s var(--ease), opacity .4s; }
+.lens .ring-0 { transform: rotate(-20deg); }
+.lens .ring-1 { transform: rotate(70deg); }
+.lens .ring-2 { transform: rotate(190deg); }
+.lens .lens-marker { opacity: 0; transition: opacity .3s; }
+.lens .lens-core { transition: transform .5s var(--ease), fill .3s; }
+.lens .badge { animation: pop .35s var(--ease-out) both; }
+
+.lens[data-phase='idle'] .lens-core { animation: breathe 5s ease-in-out infinite; }
+.lens[data-phase='planning'] .ring-0 { animation: spinL 14s linear infinite; }
+.lens[data-phase='planning'] .ring-1 { animation: spinR 18s linear infinite; }
+.lens[data-phase='planning'] .ring-2 { animation: spinL 11s linear infinite; }
+
+.lens[data-phase='fetching'] .ring-0 { animation: spinL 4.5s cubic-bezier(.45,.05,.55,.95) infinite; }
+.lens[data-phase='fetching'] .ring-1 { animation: spinR 6s cubic-bezier(.45,.05,.55,.95) infinite; }
+.lens[data-phase='fetching'] .ring-2 { animation: spinL 3.4s cubic-bezier(.45,.05,.55,.95) infinite; }
+.lens[data-phase='fetching'] .lens-marker { opacity: 1; animation: orbit 3s var(--ease) infinite; }
+
+.lens[data-phase='evaluating'] .ring-0 { animation: focusA 2.4s var(--ease) infinite alternate; }
+.lens[data-phase='evaluating'] .ring-1 { animation: focusB 2.4s var(--ease) infinite alternate; }
+.lens[data-phase='evaluating'] .ring-2 { animation: focusC 2.4s var(--ease) infinite alternate; }
+.lens[data-phase='evaluating'] .lens-core { transform: scale(.82); }
+
+/* aligned: all gaps face the same way — a clean lens */
+.lens[data-phase='finding_ready'] .ring,
+.lens[data-phase='complete'] .ring { transform: rotate(35deg); }
+.lens[data-phase='finding_ready'] .ring-1, .lens[data-phase='complete'] .ring-1 { transform: rotate(57deg); }
+.lens[data-phase='finding_ready'] .ring-2, .lens[data-phase='complete'] .ring-2 { transform: rotate(80deg); }
+.lens[data-phase='finding_ready'] .lens-core { animation: snap .5s var(--ease-out) both; }
+.lens[data-phase='complete'] .lens-pupil { fill: var(--fg); }
+
+/* challenged: a narrow segment turns to inspect — not shaking */
+.lens[data-phase='revising'] .ring-2 { animation: inspect 1.8s var(--ease) infinite alternate; }
+.lens[data-phase='revising'] .ring-0 { transform: rotate(35deg); }
+.lens[data-phase='revising'] .ring-1 { transform: rotate(57deg); }
+.lens[data-phase='challenging'] .ring-2 { animation: inspect 1.8s var(--ease) infinite alternate; }
+
+.lens[data-phase='partial'] .ring, .lens[data-phase='error'] .ring, .lens[data-phase='cancelled'] .ring { opacity: .38; }
+.lens[data-phase='partial'] .ring-0 { opacity: .9; }
+
+/* ================= Probe (Skeptic) ================= */
+.probe .seg { transition: transform .45s var(--ease), opacity .3s; }
+.probe .probe-sweep { opacity: 0; transition: opacity .3s; }
+.probe .probe-needle { transition: transform .45s var(--ease); }
+.probe .probe-core { transition: transform .5s var(--ease); }
+.probe .probe-orbit { transition: transform .6s var(--ease); }
+.probe .badge { animation: pop .35s var(--ease-out) both; }
+
+.probe[data-phase='idle'] .probe-needle { animation: needleIdle 6s ease-in-out infinite; }
+.probe[data-phase='planning'] .seg { animation: tick 2.4s steps(1) infinite; }
+.probe[data-phase='planning'] .seg-1 { animation-delay: .3s; } .probe[data-phase='planning'] .seg-2 { animation-delay: .6s; }
+.probe[data-phase='planning'] .seg-3 { animation-delay: .9s; } .probe[data-phase='planning'] .seg-4 { animation-delay: 1.2s; }
+.probe[data-phase='planning'] .seg-6 { animation-delay: 1.5s; } .probe[data-phase='planning'] .seg-7 { animation-delay: 1.8s; }
+
+.probe[data-phase='fetching'] .probe-sweep { opacity: 1; animation: sweep 2.6s linear infinite; }
+.probe[data-phase='fetching'] .probe-needle { animation: needleScan 1.3s var(--ease) infinite alternate; }
+.probe[data-phase='fetching'] .probe-orbit { transform: rotate(22.5deg); }
+
+.probe[data-phase='evaluating'] .probe-sweep { opacity: .9; animation: sweep 6s linear infinite; }
+.probe[data-phase='evaluating'] .probe-core { animation: coreTurn 3s var(--ease) infinite; }
+
+/* finding ready: a segment opens outward into an artifact */
+.probe[data-phase='finding_ready'] .seg-1 { transform: translate(7px, -7px); }
+.probe[data-phase='finding_ready'] .probe-needle { transform: translate(14px, -4px); }
+.probe[data-phase='complete'] .probe-needle { transform: translate(21px, -13px) rotate(-45deg); }
+
+/* challenging / reviewing: two segments realign */
+.probe[data-phase='challenging'] .seg-2 { transform: rotate(-22.5deg); }
+.probe[data-phase='challenging'] .seg-6 { transform: rotate(22.5deg); }
+.probe[data-phase='challenging'] .probe-sweep { opacity: 1; animation: sweepNarrow 1.6s var(--ease) infinite alternate; }
+.probe[data-phase='revising'] .seg-2, .probe[data-phase='revising'] .seg-6 { transform: rotate(11deg); }
+
+.probe[data-phase='partial'] .seg, .probe[data-phase='error'] .seg, .probe[data-phase='cancelled'] .seg { opacity: .38; }
+.probe[data-phase='partial'] .seg-0 { opacity: .9; }
+
+/* ================= Aperture (neutral convergence) ================= */
+.aperture .cres { transition: transform .9s var(--ease-out), opacity .6s; transform-box: view-box; transform-origin: 48px 48px; }
+.aperture .ap-star { transition: transform .6s var(--ease-out) .5s, opacity .4s .5s; transform-box: view-box; transform-origin: 48px 48px; }
+.aperture[data-phase='idle'] .cres-0 { transform: translate(-14px, 0) rotate(-30deg); opacity: .25; }
+.aperture[data-phase='idle'] .cres-1 { transform: translate(14px, 0) rotate(30deg); opacity: .25; }
+.aperture[data-phase='idle'] .cres-2 { transform: translate(0, 14px); opacity: 0; }
+.aperture[data-phase='idle'] .ap-star { transform: scale(0); opacity: 0; }
+.aperture[data-phase='verifying'] .cres-0 { transform: translate(-8px, 0) rotate(-12deg); opacity: .8; }
+.aperture[data-phase='verifying'] .cres-1 { transform: translate(8px, 0) rotate(12deg); opacity: .8; }
+.aperture[data-phase='verifying'] .cres-2 { transform: translate(0, 10px); opacity: .25; animation: verify 1.4s ease-in-out infinite alternate; }
+.aperture[data-phase='verifying'] .ap-star { transform: scale(.4); opacity: .4; }
+.aperture[data-phase='converging'] .cres-2 { opacity: .85; transform: translate(0, 3px); }
+.aperture[data-phase='converging'] .ap-star { transform: scale(.7); animation: starPulse 1.2s ease-in-out infinite alternate; }
+.aperture[data-phase='complete'] .ap-star { transform: scale(1); }
+.aperture[data-phase='partial'] .cres-2 { opacity: .35; transform: translate(0, 6px); }
+.aperture[data-phase='partial'] .ap-star { transform: scale(.75); opacity: .7; }
+
+/* ================= keyframes ================= */
+@keyframes spinL { to { transform: rotate(-340deg); } }
+@keyframes spinR { to { transform: rotate(430deg); } }
+@keyframes breathe { 0%,100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+@keyframes orbit { 0% { transform: rotate(-60deg); } 70% { transform: rotate(-12deg); } 100% { transform: rotate(-12deg); } }
+@keyframes focusA { from { transform: rotate(10deg); } to { transform: rotate(35deg); } }
+@keyframes focusB { from { transform: rotate(100deg); } to { transform: rotate(57deg); } }
+@keyframes focusC { from { transform: rotate(20deg); } to { transform: rotate(80deg); } }
+@keyframes snap { 0% { transform: scale(.6); } 60% { transform: scale(1.18); } 100% { transform: scale(1); } }
+@keyframes inspect { from { transform: rotate(60deg); } to { transform: rotate(120deg); } }
+@keyframes sweep { to { transform: rotate(360deg); } }
+@keyframes sweepNarrow { from { transform: rotate(10deg); } to { transform: rotate(80deg); } }
+@keyframes tick { 0% { opacity: 1; } 50% { opacity: .45; } }
+@keyframes needleIdle { 0%,100% { transform: translateX(0); } 50% { transform: translateX(3px); } }
+@keyframes needleScan { from { transform: translateX(-2px); } to { transform: translateX(20px); } }
+@keyframes coreTurn { 0% { transform: rotate(45deg); } 50% { transform: rotate(90deg); } 100% { transform: rotate(135deg); } }
+@keyframes verify { from { opacity: .2; } to { opacity: .6; } }
+@keyframes starPulse { from { opacity: .5; } to { opacity: 1; } }
