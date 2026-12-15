@@ -33,17 +33,17 @@ export type AssetSpec = {
 export const BRAND_ASSETS: Record<AssetSlot, AssetSpec> = {
   'lens-object': {
     sources: ['/assets/lens-object.webp', '/assets/lens-object.png'],
-    width: 1024, height: 1024, status: 'auto',
+    width: 1024, height: 1024, status: 'ready',
     description: 'Lens, the advocate investigator: three open concentric gold rings around a small aperture.',
   },
   'probe-object': {
     sources: ['/assets/probe-object.webp', '/assets/probe-object.png'],
-    width: 1024, height: 1024, status: 'auto',
+    width: 1024, height: 1024, status: 'ready',
     description: 'Probe, the skeptic investigator: a broken, segmented coral octagonal orbit with a scanning needle.',
   },
   'aperture-core': {
     sources: ['/assets/aperture-core.webp', '/assets/aperture-core.png'],
-    width: 1024, height: 1024, status: 'auto',
+    width: 1024, height: 1024, status: 'ready',
     description: 'Aperture, the neutral reconciliation stage: a four-point opening of light where the two forms converge.',
   },
   atmosphere: {
