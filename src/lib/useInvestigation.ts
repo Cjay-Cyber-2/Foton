@@ -55,8 +55,9 @@ function reducer(s: RunState, a: Action): RunState {
         phase: { advocate: { phase: r.advocate.length ? 'complete' : 'partial', action: 'Findings submitted' }, skeptic: { phase: r.skeptic.length ? 'complete' : 'partial', action: 'Findings submitted' } },
         arbiter: { phase: r.state === 'complete' ? 'complete' : 'partial', action: 'Report ready' },
         byRole: {
-          advocate: r.evidence.filter((e) => ['market_snapshot', 'pool_profile', 'market_history'].includes(e.tool)).map((e) => e.id),
-          skeptic: r.evidence.filter((e) => ['mint_state', 'account_concentration'].includes(e.tool)).map((e) => e.id),
+          // A saved report keeps no per-agent fetch log, so rebuild each column from that agent's usual tools plus everything its findings cite.
+          advocate: r.evidence.filter((e) => ['market_snapshot', 'pool_profile', 'market_history'].includes(e.tool) || r.advocate.some((f) => f.evidenceIds.includes(e.id))).map((e) => e.id),
+          skeptic: r.evidence.filter((e) => ['mint_state', 'account_concentration'].includes(e.tool) || r.skeptic.some((f) => f.evidenceIds.includes(e.id))).map((e) => e.id),
           arbiter: [],
         },
       };

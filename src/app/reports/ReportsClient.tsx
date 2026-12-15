@@ -51,7 +51,7 @@ export function ReportsClient() {
           {items.map((m) => (
             <li key={m.runId} className="saved">
               <Link href={`/reports?id=${m.runId}`} className="saved-link">
-                <span className="saved-name">{m.name ?? 'Token'} <span className="muted">{m.symbol}</span></span>
+                <span className="saved-name">{m.name ?? 'Token'} {m.symbol && m.symbol.toLowerCase() !== (m.name ?? '').toLowerCase() && <span className="muted">{m.symbol}</span>}</span>
                 <span className="mono meta">{shortAddr(m.mint, 6)}</span>
                 <span className={`band band-${m.assessment} sm`}>{ASSESSMENT_COPY[m.assessment].label}</span>
                 <span className="meta">{utc(m.createdAt)}{m.state === 'partial' ? ' · partial' : ''}</span>

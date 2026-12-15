@@ -216,7 +216,7 @@ export function Workspace({ s, onCancel, onRerun }: { s: RunState; onCancel: () 
         <div className="id-main">
           {t?.imageUrl ? <img src={t.imageUrl} alt="" width={40} height={40} className="tok-img" /> : <span className="tok-img ph" aria-hidden="true">{(t?.symbol ?? '?').slice(0, 1)}</span>}
           <div style={{ minWidth: 0 }}>
-            <h1 className="id-name">{t?.name ?? (running ? 'Resolving token…' : 'Token')} {t?.symbol && <span className="muted">{t.symbol}</span>}</h1>
+            <h1 className="id-name">{t?.name ?? (running ? 'Resolving token…' : 'Token')} {t?.symbol && t.symbol.toLowerCase() !== (t.name ?? '').toLowerCase() && <span className="muted">{t.symbol}</span>}</h1>
             <p className="id-meta">
               {t && <button className="mono addr" onClick={() => navigator.clipboard?.writeText(t.mint)} title="Copy mint address">{shortAddr(t.mint, 6)} ⧉</button>}
               <span>Solana{t?.tokenProgram ? ` · ${t.tokenProgram}` : ''}</span>
