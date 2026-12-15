@@ -1,6 +1,8 @@
 /* ================= Landing: one idea per scene ================= */
 .landing { position: relative; }
 .scene { position: relative; padding: clamp(80px, 16vh, 208px) 0; }
+/* Scroll-linked rotation swings square images past the viewport edge on phones; clip sideways only. */
+.scene, .scene-x { overflow-x: clip; }
 .scene + .scene, .scene-x, .scene-x + .scene { border-top: 1px solid var(--line-soft); }
 .scene-title { margin-top: 22px; }
 
@@ -24,13 +26,14 @@
 /* convergence stage (scroll-linked via --p, resting value 1) */
 .conv {
   --p: 1;
-  --size: clamp(156px, 29vw, 440px);
-  --ap: clamp(100px, 16vw, 248px);
+  /* capped by height too, so short laptop screens show the objects above the fold, not just their tops */
+  --size: clamp(156px, min(29vw, 40vh), 440px);
+  --ap: clamp(100px, min(16vw, 22vh), 248px);
   --sx: clamp(140px, 33vw, 520px);
   --spread: calc(var(--sx) * (1 - var(--p) * 0.3));
   position: relative;
   height: calc(var(--size) + 96px);
-  margin-top: clamp(48px, 7vh, 88px);
+  margin-top: clamp(32px, 4.5vh, 88px);
   animation: fadeIn 1.8s .55s var(--ease-slow) both;
 }
 .conv-obj { position: absolute; top: 0; left: 50%; width: var(--size); margin: 0 0 0 calc(var(--size) / -2); will-change: transform; }

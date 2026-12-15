@@ -13,6 +13,7 @@ import { PwaRuntime } from '@/components/ui/Pwa';
 import { BOOT_SCRIPT } from '@/lib/boot';
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://foton-web.vercel.app'),
   title: 'Foton — See what one perspective misses',
   description: 'Two AI investigators research any Solana token from opposite angles with live CoinGecko and on-chain evidence, then reconcile what is supported, contested or unknown.',
   applicationName: 'Foton',

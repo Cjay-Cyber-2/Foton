@@ -61,7 +61,7 @@ export function TokenFinder({ onConfirm, initial = '', autoFocus = false, compac
         <label htmlFor="tok" className="sr-only">Token name or Solana mint address</label>
         <div className="field">
           <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style={{ flex: 'none', color: 'var(--subtle)' }}><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" strokeWidth="2"/><path d="M20 20l-4-4" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/></svg>
-          <input ref={inputRef} id="tok" value={q} onChange={(e) => { setQ(e.target.value); setErr(null); }} placeholder="Paste a Solana mint, or search a token name" autoComplete="off" spellCheck={false} aria-describedby={err ? 'tok-err' : undefined} aria-invalid={err ? true : undefined} />
+          <input ref={inputRef} id="tok" value={q} onChange={(e) => { setQ(e.target.value); setErr(null); }} placeholder="Mint or token name" autoComplete="off" spellCheck={false} aria-describedby={err ? 'tok-err' : undefined} aria-invalid={err ? true : undefined} />
           <button className="btn btn-primary" type="submit" disabled={busy}>{busy ? 'Searching…' : looksLikeAddress(q) ? 'Continue' : 'Search'}</button>
         </div>
       </form>

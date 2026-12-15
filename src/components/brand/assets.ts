@@ -48,7 +48,7 @@ export const BRAND_ASSETS: Record<AssetSlot, AssetSpec> = {
   },
   atmosphere: {
     sources: ['/assets/atmosphere.webp', '/assets/atmosphere.png'],
-    width: 1536, height: 1024, status: 'auto',
+    width: 1536, height: 1024, status: 'off', // no file shipped yet: 'auto' cost a console 404 on every page load
     description: 'A dark, almost-black optical atmosphere plate used behind the closing scenes.',
   },
 };

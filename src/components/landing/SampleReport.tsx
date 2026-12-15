@@ -54,7 +54,7 @@ export function SampleReport() {
           <p className="sr-blurb">{BAND.blurb}</p>
         </div>
         <dl className="sr-meta mono">
-          <div><dt>Mode</dt><dd>Live run</dd></div>
+          <div><dt>Mode</dt><dd>Sample</dd></div>
           <div><dt>Fetched</dt><dd>YYYY-MM-DD hh:mm:ss UTC</dd></div>
           <div><dt>Method</dt><dd>{METHODOLOGY_VERSION}</dd></div>
         </dl>

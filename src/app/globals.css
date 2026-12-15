@@ -220,7 +220,7 @@ dialog.settings::backdrop { background: rgba(5, 8, 18, .8); }
 dialog.settings[open] { animation: pop .32s var(--ease-out) both; }
 .settings-inner { padding: 28px; display: grid; gap: 22px; }
 @media (max-width: 520px) { .settings-inner { padding: 20px; } }
-.settings-head { display: flex; justify-content: space-between; align-items: start; gap: 16px; }
+.settings-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
 .settings-title { font-family: var(--font-display); font-weight: 600; font-size: 30px; letter-spacing: -0.035em; line-height: 1.05; margin: 6px 0 0; }
 .settings-sec { display: grid; gap: 12px; }
 .settings-sec + .settings-sec { padding-top: 22px; border-top: 1px solid var(--line-soft); }
